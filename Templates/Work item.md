@@ -1,0 +1,46 @@
+---
+repo: "[[]]"
+ready: false
+priority: 3 Normal
+depends_on: []
+signed_off: false
+changes_requested: false
+status: filed
+stage:
+waiting:
+blocked:
+paused: false
+paused_reason:
+attempts: 0
+branch:
+pr:
+created: "{{date}}"
+---
+# {{title}}
+
+## Goal
+<!-- What should exist when this is done, and why. One short paragraph. -->
+
+## Requirements
+
+
+## Context
+<!-- Relevant files, links, screenshots, constraints, things to avoid. -->
+
+## Changes requested
+%% Write here, then tick changes_requested, to send the item back. %%
+
+---
+## Design
+
+## Design review
+
+## Gate
+
+## Code review
+
+## Break it
+
+## Packet
+
+## Log

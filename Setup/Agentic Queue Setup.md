@@ -66,3 +66,4 @@ Thumbs.db
         - Auto commit-and-sync after stopping file edits: Enable
             - Commit message on auto commit-and-sync: `vault: {{date}}`.
             - Pull on startup: Enabled
+- 
