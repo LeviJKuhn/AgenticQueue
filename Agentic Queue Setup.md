@@ -64,5 +64,5 @@ Thumbs.db
     - Configure:
         - Auto commit-and-sync interval (minutes): 5
         - Auto commit-and-sync after stopping file edits: Enable
-            - Commit message on auto commit-and-sync: `vault: {date}`.
+            - Commit message on auto commit-and-sync: `vault: {{date}}`.
             - Pull on startup: Enabled
