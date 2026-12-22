@@ -28,8 +28,9 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 # Laptop bucket
 
 ## L1. Vault structure cleanup
-- [ ] Rename `For You` → `For you`, or update the design doc to match the folder
-- [ ] Decide whether the report is a folder (`Queue Report/`) or one note (`Queue report.md`, as the design says)
+- [x] Rename `For You` → `For you`, or update the design doc to match the folder ✅ 2026-12-21
+- [x] Decide whether the report is a folder (`Queue Report/`) or one note (`Queue report.md`, as the design says) ✅ 2026-12-21
+	- Folder set up at C:\Users\LeviJKuhn\Documents\ImportantFilesLocal\AgenticQueue\Queue Report
 - [ ] Add `Checkups.md`
 - [ ] Add `Queue settings.md` at the vault root with a `queue_paused` checkbox (open question 4). You edit it from the laptop; the runner only reads it
 - [ ] Delete the empty `Completed/2026/12` and `Completed/2027/1` folders; the runner creates `YYYY/MM` folders when it needs them
