@@ -206,7 +206,8 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 1. **A blocked item never stops the queue.** It goes to `For you` with its reason, and the pipeline moves on.
 2. **Usage limits are normal.** "Usage limit reached" doesn't count as an attempt. The runner notes when the limit resets and resumes after it.
-3. **A daily budget.** The runner adds up each session's `total_cost_usd` and stops starting stages past a configurable daily limit, so the queue can't use up a week's allowance in two nights and personal use keeps some headroom. `active_hours` can restrict the queue to nights and class times.
+3. ~~**A daily budget.** The runner adds up each session's `total_cost_usd` and stops starting stages past a configurable daily limit, so the queue can't use up a week's allowance in two nights and personal use keeps some headroom. `active_hours` can restrict the queue to nights and class times.~~
+   **A pause switch.** No usage budget and no set hours: the queue runs whenever it isn't paused. "Pause queue" and "Resume queue" shortcuts on the desktop, or the `queue_paused` checkbox in `Queue settings.md` from the laptop, turn it off and on. Pausing is a hard stop: the running session and its containers stop right away, it doesn't count as an attempt, and the stage restarts on resume.
 4. **It survives a reboot.** The desktop never sleeps and signs in automatically, Docker starts at sign-in, and an interrupted stage counts as one attempt and starts again.
 5. **A morning report** (`Queue report.md`, no tokens): what reached `For you` or merged, what's blocked and why, what's waiting and on what, and the usage spent.
 6. **The watchdog** (every 30 minutes, rules in code, no tokens). Each rule either fixes the problem or pauses just the affected item:
@@ -216,10 +217,10 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
    - a broken worktree git state → pause the item;
    - Docker not answering, or low disk → pause the whole queue and report it;
    - a vault pull conflict → keep the human's version and report it;
-   - nothing moved in 3 hours with work queued and budget left → start a checkup.
+   - nothing moved in 3 hours with work queued ~~and budget left~~ → start a checkup.
 7. **The checkup** (Sonnet, on demand only, at most 4 a day). It reads the logs and the stuck items, then re-queues, pauses or blocks them, or files an Urgent Fix item against the runner's own repo. It never edits the running runner: fixes go through the queue and need sign-off. It logs to `Checkups.md`.
 
-**Why rules first and the checkup only on demand:** comparable agentic queues jam from time to time, so self-monitoring is needed. But a model checkup on a fixed schedule costs a meaningful amount per run, and run every 30 minutes it would exceed the whole daily budget several times over. Free rules catch the common jams; the model handles only what the rules don't cover.
+**Why rules first and the checkup only on demand:** comparable agentic queues jam from time to time, so self-monitoring is needed. But a model checkup on a fixed schedule costs a meaningful amount per run, and run every 30 minutes it would exceed the whole daily usage several times over. Free rules catch the common jams; the model handles only what the rules don't cover.
 
 # Portfolio angle
 
@@ -245,12 +246,12 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 | Break it | A fixed checklist, each finding a failing test | The full version was the costliest stage per session; tests prove findings |
 | Design approval | None; sign-off at the end only | Lets the queue progress unattended |
 | Dependencies | Wait for merge, don't stack branches | Avoids rebase and re-gate churn |
-| Self-monitoring | A rule-based watchdog; a model checkup only on demand | Scheduled model checkups would far exceed the daily budget |
+| Self-monitoring | A rule-based watchdog; a model checkup only on demand | Scheduled model checkups would far exceed the daily usage |
 | Safety line | Human sign-off, PRs, branch protection, no push from sessions | Nothing reaches `main` unreviewed |
 
 # Phased rollout
 
-1. **The desktop, the runner and the build stage:** environment setup, one repo note and `queue gate`, folders and the template, the picking function with its tests, usage-limit handling and the daily budget, then **measure a real build session**.
+1. **The desktop, the runner and the build stage:** environment setup, one repo note and `queue gate`, folders and the template, the picking function with its tests, usage-limit handling ~~and the daily budget~~ and the pause switch, then **measure a real build session**.
 2. **Design, review, fix and `For you`:** the design and design-review stages, code review plus fix (2-round limit), Haiku packet text, a draft PR, and the morning report.
 3. **Sign-off and the merge lane:** sign-off, changes requested and dropped; rebase with a session only on conflict; auto-merge behind CI; dependents unblock on merge.
 4. **The demo and the packet:** the Playwright or terminal demo written in build, recorded by the runner, and summarized by Haiku without images.

@@ -31,16 +31,16 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 - [ ] Rename `For You` → `For you`, or update the design doc to match the folder
 - [ ] Decide whether the report is a folder (`Queue Report/`) or one note (`Queue report.md`, as the design says)
 - [ ] Add `Checkups.md`
-- [ ] Add `Queue settings.md` at the vault root with `daily_budget` and `active_hours` properties (open question 4). You edit it from the laptop; the runner only reads it
+- [ ] Add `Queue settings.md` at the vault root with a `queue_paused` checkbox (open question 4). You edit it from the laptop; the runner only reads it
 - [ ] Delete the empty `Completed/2026/12` and `Completed/2027/1` folders; the runner creates `YYYY/MM` folders when it needs them
 - [ ] Delete the stale local `main` branch, or settle on `main` everywhere
 - [ ] Add `*.webm`, `*.png` and `*.gif` as `binary` in `.gitattributes`, ready for Git LFS later
 
 ## L2. Property types
 Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsidian closed.
-- [ ] **Checkbox:** `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, ~~`push_branches`~~
-- [ ] **Number:** `attempts`, `daily_budget`
-- [ ] **List:** `depends_on`, `services`, `active_hours`
+- [ ] **Checkbox:** `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `queue_paused`, ~~`push_branches`~~
+- [ ] **Number:** `attempts`
+- [ ] **List:** `depends_on`, `services`
 - [ ] **Date:** `created`
 - [ ] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `paused_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`)
 
@@ -97,7 +97,12 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] Write the picking function and its unit tests (it's a pure function, so it doesn't need the desktop)
 	- [ ] Include tests for `dropped` (dependents go to blocked, "dependency dropped") and `paused` (skipped)
 - [ ] Make the runner state folder a config setting, outside the vault and outside any repo (open question 3)
-- [ ] Have the runner read `daily_budget` and `active_hours` from `Queue settings.md` (open question 4)
+- [ ] Pause switch (open question 4)
+	- [ ] `queue pause`: writes a flag file in the state folder, then hard-stops right away by ending the running Claude session and stopping its containers
+	- [ ] `queue resume`: deletes the flag file
+	- [ ] On every run, the runner treats the flag file or `queue_paused` in `Queue settings.md` as paused. If a stage is still running, it does the same hard stop
+	- [ ] A hard-stopped stage doesn't count as an attempt, and the item restarts that stage on resume
+	- [ ] Unit tests for the paused check and for "a hard stop isn't an attempt"
 
 ---
 
@@ -133,7 +138,7 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] Give the runner its own git author name so its commits stand out in history
 - [ ] Round-trip test: tick `ready` on the laptop and see it arrive on the desktop
 - [ ] Round-trip test: commit on the desktop and see it arrive on the laptop
-- [ ] Round-trip test: change `daily_budget` in `Queue settings.md` on the laptop and confirm the runner picks it up
+- [ ] Round-trip test: tick `queue_paused` in `Queue settings.md` on the laptop and confirm the runner stops, then untick it and confirm it resumes
 
 ## D6. Code folders
 - [ ] Create `C:\code\` for repos and worktrees
@@ -149,11 +154,13 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- [ ] Runs as your user, only when signed in (Docker and Claude credentials need the session)
 	- [ ] Hidden window
 	- [ ] "Do not start a new instance" so runs can't overlap
+- [ ] Desktop shortcuts "Pause queue" and "Resume queue" that run `queue pause` and `queue resume`
 
 ## D8. Phase 1 checks
 - [ ] Run `queue gate` by hand on the first repo
 - [ ] Run one build stage by hand and record its turns, `total_cost_usd` and how long it took
 - [ ] Reboot test: auto sign-in works, Docker starts, the scheduled task fires, and the interrupted stage counts as one attempt
+- [ ] Hard-stop test: click "Pause queue" during a build. The session and containers stop, memory frees up, `attempts` stays the same, and "Resume queue" restarts the stage
 - [ ] Optional: RDP or Tailscale to check on the desktop from the laptop
 
 ---
@@ -173,6 +180,7 @@ Each has a recommendation, so "agreed" is enough to settle it.
 4. **Where does the daily budget and `active_hours` setting go?**
 	- *Recommendation:* a `Queue settings.md` note in the vault, so it can be changed from the laptop.
 	- Agreed.
+	- Update: no `active_hours` and no daily or usage budget. The only setting is `queue_paused`, alongside desktop "Pause queue" and "Resume queue" shortcuts. Pausing is a hard stop that doesn't count as an attempt.
 5. ~~**Target repos on GitHub Free:** branch protection and auto-merge need public repos.~~
 	- ~~*Recommendation:* keep portfolio-safe repos public; for private ones use `push_branches: false` or a merge lane without auto-merge.~~
 	- Resolved: all repos (the vault, the runner and target repos) are public, so branch protection and auto-merge work on GitHub Free.
