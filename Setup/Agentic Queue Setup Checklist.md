@@ -1,21 +1,11 @@
----
-Category: Claude
-Status: In Progress
-Last Updated: 12/22/2026
-tags:
-  - agentic-queue
-  - setup
----
-# Agentic Queue Setup Checklist
 
 The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] and [[Agentic Queue Setup]]. Split into what can be done on the laptop and what needs the desktop.
-
 ## Where things stand
 
 **Done:** the vault and its lifecycle folders exist. Six community plugins are installed. Git is set up with `.gitignore`, `.gitattributes`, a GitHub remote and Obsidian Git auto-commit. The core Templates plugin points at `Templates/`, which holds a work item template and a repo note template.
 
 **Gaps found in the config (12/21/2026):**
-- **Property types:** none of the queue properties have a type yet. `types.json` only lists the Tasks plugin's `TQ_*` fields.
+- ~~**Property types:** none of the queue properties have a type yet. `types.json` only lists the Tasks plugin's `TQ_*` fields.~~ Settled: every queue property now has a type.
 - **Metadata Menu:** no file classes are set up, so there are no dropdowns for `priority`, `status`, `stage` or `kind`.
 - **QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.
 - **Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.
@@ -40,27 +30,33 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 
 ## L2. Property types
 Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsidian closed.
-- [ ] **Checkbox:** `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `queue_paused`, ~~`push_branches`~~
-- [ ] **Number:** `attempts`
-- [ ] **List:** `depends_on`, `services`
-- [ ] **Date:** `created`
-- [ ] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`)
+- [x] **Checkbox:** `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `queue_paused`, ~~`push_branches`~~ ✅ 2026-12-22
+- [x] **Number:** `attempts` ✅ 2026-12-22
+- [x] **List:** `depends_on`, `services` ✅ 2026-12-22
+- [x] **Date:** `created` ✅ 2026-12-22
+- [x] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`) ✅ 2026-12-22
 
 ## L3. Template properties
-- [ ] Write down the allowed values (suggested; the design doc doesn't list them yet):
+- [x] Write down the allowed values (suggested; the design doc doesn't list them yet): ✅ 2026-12-22
+	- In the design doc under "Property reference", which is the version to follow
 	- `status`: filed / queued / active / for_you / blocked / merged / dropped
-	- `stage`: design / design_review / build / gate / code_review / fix / break_it / packet / signoff / merge
-- [ ] Write down who owns every property, not just the 7 the design doc covers
+	- `stage`: design / design_review / build / gate / code_review / fix / break_it / packet / signoff / revise / merge
+		- Added `revise`: the design doc sends `changes_requested` items to a revise stage
+- [x] Write down who owns every property, not just the 7 the design doc covers ✅ 2026-12-22
 	- Runner-owned: `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch`, `pr`
 		- When `dropped` is ticked, the runner sets `status: dropped` (open question 1)
 		- When the watchdog or a checkup stops an item, it sets `blocked` and `blocked_reason`, never `paused` (open question 2)
-	- Human-owned: `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `priority`
-	- Human-owned, runner reads only: everything in `Queue settings.md`
-- [ ] Remember the vault is public (open question 6): never put secrets, keys or private details in a work item's Context or Requirements
+	- Human-owned: `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `priority`, `repo`, `depends_on`
+	- Human-owned, runner reads only: everything in `Queue settings.md` and in repo notes
+	- Set once by the template: `created`
+- [x] Remember the vault is public (open question 6): never put secrets, keys or private details in a work item's Context or Requirements ✅ 2026-12-22
+	- Added a reminder to `Templates/Work item.md`
 - [x] Rename `paused_reason` to `blocked_reason` in `Templates/Work item.md` ✅ 2026-12-21
-- [ ] Replace the `repo: "[[]]"` placeholder in `Templates/Work item.md` with an empty value that QuickAdd or Metadata Menu fills in
+- [x] Replace the `repo: "[[]]"` placeholder in `Templates/Work item.md` with an empty value that QuickAdd or Metadata Menu fills in ✅ 2026-12-22
 - [ ] Make sure `{{title}}` and `{{date}}` render correctly when QuickAdd creates the note, not only with the core Templates plugin
+	- QuickAdd 2.35.2's code handles both: `{{date}}` becomes `YYYY-MM-DD` and `{{title}}` becomes the file name. Tick this once the first note made in L5 looks right
 - [ ] Repo note: change `folder` to the real desktop path once it's decided (see D6)
+	- The template already uses `C:/code/project-name`, matching the `C:\code\` planned in D6. Nothing to change unless that moves
 
 ## L4. Metadata Menu file classes
 - [ ] Set the file class folder (for example `Templates/FileClasses`)
@@ -211,4 +207,8 @@ Each has a recommendation, so "agreed" is enough to settle it.
 	- Resolved: all repos (the vault, the runner and target repos) are public, so branch protection and auto-merge work on GitHub Free.
 6. **Should the vault repo stay private?** The runner repo is the public showpiece, and the vault will hold work items.
 	- *Recommendation:* keep the vault private.
-	- No I want both to be public. 
+	- No I want both to be public.
+7. **Who unticks `changes_requested`?** It's human-owned, so by the ownership rule the runner can't clear it. If it stays ticked after the revise stage, the item looks like it needs revising again.
+	- *Recommendation:* one exception: the runner unticks `changes_requested` when it starts the revise stage, and changes no other human-owned property.
+8. **What does `blocked` hold?** It's a text property, but `status: blocked` and `blocked_reason` already cover it, and nothing says what goes in it.
+	- *Recommendation:* remove `blocked` and keep the other two, so they can't disagree.

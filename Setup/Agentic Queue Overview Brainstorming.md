@@ -1,7 +1,7 @@
 ---
 Category: Claude
 Status: Brainstorming
-Last Updated: 12/21/2026
+Last Updated: 12/22/2026
 tags:
   - agentic-queue
   - planning
@@ -59,13 +59,62 @@ A summary of the structures, decisions and reasoning behind a small-scale, singl
 | `For You` | The packet is ready, or the item is blocked. The human signs off or asks for changes. |
 | `Completed/YYYY/MM` | Merged or dropped. |
 
-**Properties:** `repo`, `status`, `ready`, `stage`, `priority`, `depends_on`, `waiting`, `blocked`, `blocked_reason`, `paused`, `signed_off`, `changes_requested`, `dropped`, `branch`, `pr`, `attempts`.
+**Properties:** `repo`, `status`, `ready`, `stage`, `priority`, `depends_on`, `waiting`, `blocked`, `blocked_reason`, `paused`, `signed_off`, `changes_requested`, `dropped`, `branch`, `pr`, `attempts`, `created`. Allowed values and owners are in [[#Property reference]].
 
 **Paused and blocked are different.** `paused` is set only by the human and means "don't work on this right now". `blocked` with `blocked_reason` is set by the runner, watchdog or checkup and means the item hit a problem and needs the human; the item moves to `For You`.
 
 **Vault sync through git** (Obsidian Git plugin on the laptop; the runner does its own pull, commit and push on the desktop, so Obsidian doesn't need to be open there).
-- **Why conflicts are rare:** ownership of properties is split. The runner writes only `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch` and `pr`; the human writes only `ready`, `signed_off`, `changes_requested`, `dropped`, `paused` and `priority`. If a conflict does happen, the human's version wins and the runner reports it.
+- **Why conflicts are rare:** ownership of properties is split. The runner writes only `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch` and `pr`; the human writes only `repo`, `depends_on`, `ready`, `signed_off`, `changes_requested`, `dropped`, `paused` and `priority`. If a conflict does happen, the human's version wins and the runner reports it.
 - Videos are recorded small (WebM, 720p, a few MB). If the repo grows past about 1 GB, old videos move to Git LFS or get pruned.
+
+### Property reference
+
+#### Allowed values
+
+Written exactly as shown, including capitals and underscores.
+
+| `status` | Folder | Meaning |
+|---|---|---|
+| `filed` | `Filed` | Made from the template; `ready` isn't ticked yet. |
+| `queued` | `Queued` | Waiting for its turn or for a dependency (see `waiting`). |
+| `active` | `Active` | A stage is running, or the item is between stages. |
+| `for_you` | `For You` | The packet is ready for sign-off, or the item is signed off and merging. |
+| `blocked` | `For You` | Hit a problem; see `blocked_reason`. |
+| `merged` | `Completed/YYYY/MM` | Merged. |
+| `dropped` | `Completed/YYYY/MM` | Closed without merging. |
+
+| `stage` | Stage in the table under [[#Stages]] |
+|---|---|
+| (empty) | Not started |
+| `design` | 1. Design |
+| `design_review` | 2. Design review |
+| `build` | 3. Build |
+| `gate` | 4. Gate, including 7. Cheap validation |
+| `code_review` | 5. Code review |
+| `fix` | 6. Fix |
+| `break_it` | 8. Mini break it |
+| `packet` | 9. Packet |
+| `signoff` | 10. Sign-off |
+| `revise` | After `changes_requested` at sign-off |
+| `merge` | 11. Merge |
+
+- `priority`: `1 Urgent`, `2 High`, `3 Normal`, `4 Low`
+- `kind` (repo notes): `web`, `cli`, `library`, `database`
+
+#### Who owns each property
+
+Only the owner changes a property. The template sets the starting values.
+
+| Where | Owner | Properties |
+|---|---|---|
+| Work item | Human | `repo`, `ready`, `priority`, `depends_on`, `signed_off`, `changes_requested`, `dropped`, `paused` |
+| Work item | Runner | `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch`, `pr` |
+| Work item | Nobody, after it's created | `created` |
+| Repo note | Human; the runner only reads it | `folder`, `main_branch`, `kind`, `image`, `services`, `setup`, `build`, `test`, `lint`, `audit`, `demo` |
+| `Queue settings.md` | Human; the runner only reads it | `queue_paused` |
+
+- When the human ticks `dropped`, the runner sets `status: dropped`.
+- When the watchdog or a checkup stops an item, it sets `blocked` and `blocked_reason`, never `paused`.
 
 ## 3. Two lanes and one heavy-job lock
 
@@ -157,7 +206,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 | 7 | Cheap validation | Runner (in gate) | no tokens | Strict lint and type checks, package audit, sanitizers (C++), accessibility checks (web) |
 | 8 | Mini break it | Sonnet, medium | ~35 turns | A fixed checklist per `kind`. Every finding must come with a **failing test**. One fix round. |
 | 9 | Packet | Runner, then Haiku | ~10 turns | The runner records the demo and gathers counts and the diff. Haiku writes the summary text without looking at images. Draft PR opened. |
-| 10 | Sign-off | Human | — | `signed_off` → merge lane; `changes_requested` → revise stage and a new packet; `status: dropped` closes it. |
+| 10 | Sign-off | Human | — | `signed_off` → merge lane; `changes_requested` → revise stage and a new packet; `dropped` closes it. |
 | 11 | Merge | Merge lane | near-zero tokens | Rebase (a model session only on conflict), gate, push, auto-merge when CI is green. One fix round if CI goes red. |
 
 **Reasoning behind the stage choices**
