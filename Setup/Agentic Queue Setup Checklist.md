@@ -8,7 +8,7 @@ Work through each bucket from top to bottom: nothing depends on a later step in 
 
 **Gaps found in the config (12/21/2026):**
 - ~~**Property types:** none of the queue properties have a type yet. `types.json` only lists the Tasks plugin's `TQ_*` fields.~~ Settled: every queue property now has a type.
-- **Metadata Menu:** no file classes are set up, so there are no dropdowns for `priority`, `status`, `stage` or `kind`.
+- ~~**Metadata Menu:** no file classes are set up, so there are no dropdowns for `priority`, `status`, `stage` or `kind`.~~ Settled: the classes are in `FileClasses/`.
 - **QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.
 - **Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.
 - ~~**Folder name:** the folder and the design doc used different capitalization.~~ Settled: `For You` everywhere. The runner has to match it exactly.
@@ -36,7 +36,7 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [x] **Number:** `attempts` ✅ 2026-12-22
 - [x] **List:** `depends_on`, `services` ✅ 2026-12-22
 - [x] **Date:** `created` ✅ 2026-12-22
-- [x] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`) ✅ 2026-12-22
+- [x] **Text:** `repo`, `status`, `stage`, `waiting`, ~~`blocked`~~, `blocked_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`) ✅ 2026-12-22
 
 ## L3. Template properties
 - [x] Write down the allowed values (suggested; the design doc doesn't list them yet): ✅ 2026-12-22
@@ -45,9 +45,9 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- `stage`: design / design_review / build / gate / code_review / fix / break_it / packet / signoff / revise / merge
 		- Added `revise`: the design doc sends `changes_requested` items to a revise stage
 - [x] Write down who owns every property, not just the 7 the design doc covers ✅ 2026-12-22
-	- Runner-owned: `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch`, `pr`
+	- Runner-owned: `status`, `stage`, `waiting`, ~~`blocked`~~, `blocked_reason`, `attempts`, `branch`, `pr`
 		- When `dropped` is ticked, the runner sets `status: dropped` (open question 1)
-		- When the watchdog or a checkup stops an item, it sets `blocked` and `blocked_reason`, never `paused` (open question 2)
+		- When the watchdog or a checkup stops an item, it sets `status: blocked` and `blocked_reason`, never `paused` (open questions 2 and 8)
 	- Human-owned: `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `priority`, `repo`, `depends_on`
 	- Human-owned, runner reads only: everything in `Queue settings.md` and in repo notes
 	- Set once by the template: `created`
@@ -57,15 +57,17 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [x] Replace the `repo: "[[]]"` placeholder in `Templates/Work item.md` with an empty value that QuickAdd or Metadata Menu fills in ✅ 2026-12-22
 
 ## L4. Metadata Menu file classes
-- [ ] Settle open question 8 (whether to remove `blocked`), so the class starts with the right properties
-- [ ] Set the file class folder (for example `Templates/FileClasses`)
-- [ ] **Work item** class
-	- [ ] `priority` dropdown: `1 Urgent`, `2 High`, `3 Normal`, `4 Low`
-	- [ ] `status` and `stage` dropdowns (values from L3)
-	- [ ] `repo` as a link limited to `Repos/`
-	- [ ] `depends_on` as a multi-link
-- [ ] **Repo** class: `kind` dropdown (web / cli / library / database)
-- [ ] Assign classes by folder query (lifecycle folders → Work item, `Repos/` → Repo) rather than a `fileClass:` property, so the runner doesn't have to handle an extra field
+- [x] Settle open question 8 (whether to remove `blocked`), so the class starts with the right properties ✅ 2026-12-22
+- [x] Set the file class folder (for example `Templates/FileClasses`) ✅ 2026-12-22
+	- `FileClasses/` at the vault root, so the classes don't show up as templates
+- [x] **Work item** class ✅ 2026-12-22
+	- [x] `priority` dropdown: `1 Urgent`, `2 High`, `3 Normal`, `4 Low` ✅ 2026-12-22
+	- [x] `status` and `stage` dropdowns (values from L3) ✅ 2026-12-22
+	- [x] `repo` as a link limited to `Repos/` ✅ 2026-12-22
+		- A dropdown filled from the notes in `Repos/`. Metadata Menu's own link field can only be limited to a folder with Dataview's JavaScript turned on, and then any note could run code in Obsidian, including notes agents write. Leave it off
+	- [x] `depends_on` as a multi-link ✅ 2026-12-22
+- [x] **Repo** class: `kind` dropdown (web / cli / library / database) ✅ 2026-12-22
+- [x] Assign classes by folder query (lifecycle folders → Work item, `Repos/` → Repo) rather than a `fileClass:` property, so the runner doesn't have to handle an extra field ✅ 2026-12-22
 
 ## L5. QuickAdd and the first notes
 - [ ] "New repo note": uses `Templates/Repo note.md`, saves to `Repos/`
@@ -74,6 +76,8 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- [ ] Set `folder` to the repo's path on the desktop, under `C:/code/` (the folder D6 creates)
 - [ ] "New work item": uses `Templates/Work item.md`, saves to `Filed/`, asks for a title and then a repo from `Repos/`
 - [ ] Make a first work item with it, leaving `ready` unticked
+	- Don't use commas in work item titles: Metadata Menu splits `depends_on` at commas
+- [ ] Check the L4 dropdowns on both notes: `repo`, `priority`, `depends_on`, `status` and `stage` on the work item, `kind` on the repo note
 - [ ] Make sure `{{title}}` and `{{date}}` rendered correctly in both notes
 	- QuickAdd 2.35.2's code handles both: `{{date}}` becomes `YYYY-MM-DD` and `{{title}}` becomes the file name
 
@@ -132,7 +136,7 @@ D7 installs this on the desktop, so it has to be finished first.
 Start this after the phase 1 checks (D9) pass. By then it can go through the queue as work items.
 - [ ] Morning report (phase 2): writes to `Queue Report/`
 - [ ] Watchdog and checkup (phase 5)
-	- [ ] A broken worktree sets `blocked` and `blocked_reason` on the item, never `paused`
+	- [ ] A broken worktree sets `status: blocked` and `blocked_reason` on the item, never `paused`
 	- [ ] Docker down or low disk pauses the queue with the flag file in the state folder, never by writing `queue_paused`. Record the reason in the flag file so the report can show it
 	- [ ] Each checkup writes `Checkups/YYYY-MM-DD HHmm.md` with the trigger, findings and actions
 	- [ ] Delete checkup notes older than 30 days, going by the date in the filename and leaving `.gitkeep` alone
@@ -235,3 +239,4 @@ Each has a recommendation, so "agreed" is enough to settle it.
 	- *Recommendation:* one exception: the runner unticks `changes_requested` when it starts the revise stage, and changes no other human-owned property.
 8. **What does `blocked` hold?** It's a text property, but `status: blocked` and `blocked_reason` already cover it, and nothing says what goes in it.
 	- *Recommendation:* remove `blocked` and keep the other two, so they can't disagree.
+	- Agreed.

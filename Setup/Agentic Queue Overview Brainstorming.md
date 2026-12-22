@@ -1,12 +1,3 @@
----
-Category: Claude
-Status: Brainstorming
-Last Updated: 12/22/2026
-tags:
-  - agentic-queue
-  - planning
----
-# Agentic Queue Overview
 
 A summary of the structures, decisions and reasoning behind a small-scale, single-threaded agentic work queue: one always-on machine takes work items from design to a reviewable packet, unattended, and a human signs off before anything merges.
 
@@ -59,12 +50,12 @@ A summary of the structures, decisions and reasoning behind a small-scale, singl
 | `For You` | The packet is ready, or the item is blocked. The human signs off or asks for changes. |
 | `Completed/YYYY/MM` | Merged or dropped. |
 
-**Properties:** `repo`, `status`, `ready`, `stage`, `priority`, `depends_on`, `waiting`, `blocked`, `blocked_reason`, `paused`, `signed_off`, `changes_requested`, `dropped`, `branch`, `pr`, `attempts`, `created`. Allowed values and owners are in [[#Property reference]].
+**Properties:** `repo`, `status`, `ready`, `stage`, `priority`, `depends_on`, `waiting`, `blocked_reason`, `paused`, `signed_off`, `changes_requested`, `dropped`, `branch`, `pr`, `attempts`, `created`. Allowed values and owners are in [[#Property reference]].
 
-**Paused and blocked are different.** `paused` is set only by the human and means "don't work on this right now". `blocked` with `blocked_reason` is set by the runner, watchdog or checkup and means the item hit a problem and needs the human; the item moves to `For You`.
+**Paused and blocked are different.** `paused` is set only by the human and means "don't work on this right now". `status: blocked` with `blocked_reason` is set by the runner, watchdog or checkup and means the item hit a problem and needs the human; the item moves to `For You`.
 
 **Vault sync through git** (Obsidian Git plugin on the laptop; the runner does its own pull, commit and push on the desktop, so Obsidian doesn't need to be open there).
-- **Why conflicts are rare:** ownership of properties is split. The runner writes only `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch` and `pr`; the human writes only `repo`, `depends_on`, `ready`, `signed_off`, `changes_requested`, `dropped`, `paused` and `priority`. If a conflict does happen, the human's version wins and the runner reports it.
+- **Why conflicts are rare:** ownership of properties is split. The runner writes only `status`, `stage`, `waiting`, `blocked_reason`, `attempts`, `branch` and `pr`; the human writes only `repo`, `depends_on`, `ready`, `signed_off`, `changes_requested`, `dropped`, `paused` and `priority`. If a conflict does happen, the human's version wins and the runner reports it.
 - Videos are recorded small (WebM, 720p, a few MB). If the repo grows past about 1 GB, old videos move to Git LFS or get pruned.
 
 ### Property reference
@@ -108,13 +99,13 @@ Only the owner changes a property. The template sets the starting values.
 | Where | Owner | Properties |
 |---|---|---|
 | Work item | Human | `repo`, `ready`, `priority`, `depends_on`, `signed_off`, `changes_requested`, `dropped`, `paused` |
-| Work item | Runner | `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch`, `pr` |
+| Work item | Runner | `status`, `stage`, `waiting`, `blocked_reason`, `attempts`, `branch`, `pr` |
 | Work item | Nobody, after it's created | `created` |
 | Repo note | Human; the runner only reads it | `folder`, `main_branch`, `kind`, `image`, `services`, `setup`, `build`, `test`, `lint`, `audit`, `demo` |
 | `Queue settings.md` | Human; the runner only reads it | `queue_paused` |
 
 - When the human ticks `dropped`, the runner sets `status: dropped`.
-- When the watchdog or a checkup stops an item, it sets `blocked` and `blocked_reason`, never `paused`.
+- When the watchdog or a checkup stops an item, it sets `status: blocked` and `blocked_reason`, never `paused`.
 
 ## 3. Two lanes and one heavy-job lock
 

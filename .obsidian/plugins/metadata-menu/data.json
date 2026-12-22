@@ -3,7 +3,7 @@
   "fileClassQueries": [],
   "displayFieldsInContextMenu": true,
   "globallyIgnoredFields": [],
-  "classFilesPath": null,
+  "classFilesPath": "FileClasses/",
   "isAutosuggestEnabled": true,
   "fileClassAlias": "fileClass",
   "settingsVersion": "5.0",
@@ -31,5 +31,5 @@
   "autoInsertFieldsAtFileClassInsertion": false,
   "fileClassIcon": "package",
   "isAutoCalculationEnabled": true,
-  "disableDataviewPrompt": false
+  "disableDataviewPrompt": true
 }

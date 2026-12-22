@@ -39,7 +39,6 @@
     "status": "text",
     "stage": "text",
     "waiting": "text",
-    "blocked": "text",
     "blocked_reason": "text",
     "branch": "text",
     "pr": "text",

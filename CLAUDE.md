@@ -11,7 +11,7 @@ This repo, its full git history, and all commits and PRs made by the queue are p
 
 ## Paused and blocked are different
 - `paused` is set only by the human. It means "don't work on this right now". Never change it.
-- `blocked` with `blocked_reason` is set by the runner, watchdog or checkup. It means the item hit a problem and needs the human, and the item moves to `For You`.
+- `status: blocked` with `blocked_reason` is set by the runner, watchdog or checkup. It means the item hit a problem and needs the human, and the item moves to `For You`.
 
 ## Checkups
 Each checkup writes one short note, `Checkups/YYYY-MM-DD HHmm.md`, with the trigger, findings and actions taken. The runner deletes notes older than 30 days.

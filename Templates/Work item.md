@@ -9,7 +9,6 @@ dropped: false
 status: filed
 stage:
 waiting:
-blocked:
 blocked_reason:
 paused: false
 attempts: 0
