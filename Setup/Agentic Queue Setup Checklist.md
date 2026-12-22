@@ -1,0 +1,162 @@
+---
+Category: Claude
+Status: In Progress
+Last Updated: 12/21/2026
+tags:
+  - agentic-queue
+  - setup
+---
+# Agentic Queue Setup Checklist
+
+The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] and [[Agentic Queue Setup]]. Split into what can be done on the laptop and what needs the desktop.
+
+## Where things stand
+
+**Done:** the vault and its lifecycle folders exist. Six community plugins are installed. Git is set up with `.gitignore`, `.gitattributes`, a GitHub remote and Obsidian Git auto-commit. The core Templates plugin points at `Templates/`, which holds a work item template and a repo note template.
+
+**Gaps found in the config (12/21/2026):**
+- **Property types:** none of the queue properties have a type yet. `types.json` only lists the Tasks plugin's `TQ_*` fields.
+- **Metadata Menu:** no file classes are set up, so there are no dropdowns for `priority`, `status`, `stage` or `kind`.
+- **QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.
+- **Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.
+- **Folder name:** the folder is `For You` but the design says `For you`. The runner has to match exactly, so pick one.
+- **Empty folders:** `Completed/2026/12`, `Completed/2027/1` and `Queue Report/` have no `.gitkeep`, so git doesn't track them and they won't reach the desktop. Also, `1` doesn't match the `YYYY/MM` format, which would be `01`.
+- **Git branches:** there's a leftover local `main` branch next to `master`, and only `origin/master` is on the remote.
+
+---
+
+# Laptop bucket
+
+## L1. Vault structure cleanup
+- [ ] Rename `For You` → `For you`, or update the design doc to match the folder
+- [ ] Decide whether the report is a folder (`Queue Report/`) or one note (`Queue report.md`, as the design says)
+- [ ] Add `Checkups.md`
+- [ ] Delete the empty `Completed/2026/12` and `Completed/2027/1` folders; the runner creates `YYYY/MM` folders when it needs them
+- [ ] Delete the stale local `main` branch, or settle on `main` everywhere
+- [ ] Add `*.webm`, `*.png` and `*.gif` as `binary` in `.gitattributes`, ready for Git LFS later
+
+## L2. Property types
+Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsidian closed.
+- [ ] **Checkbox:** `ready`, `signed_off`, `changes_requested`, `paused`, `push_branches`
+- [ ] **Number:** `attempts`
+- [ ] **List:** `depends_on`, `services`
+- [ ] **Date:** `created`
+- [ ] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `paused_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`)
+
+## L3. Template properties
+- [ ] Write down the allowed values (suggested; the design doc doesn't list them yet):
+	- `status`: filed / queued / active / for_you / blocked / merged / dropped
+	- `stage`: design / design_review / build / gate / code_review / fix / break_it / packet / signoff / merge
+- [ ] Write down who owns every property, not just the 7 the design doc covers
+	- Runner-owned: `status`, `stage`, `waiting`, `blocked`, `attempts`, `branch`, `pr`, `paused_reason`
+	- Human-owned: `ready`, `signed_off`, `changes_requested`, `priority`
+	- Undecided: `paused` (see open question 2)
+- [ ] Replace the `repo: "[[]]"` placeholder in `Templates/Work item.md` with an empty value that QuickAdd or Metadata Menu fills in
+- [ ] Make sure `{{title}}` and `{{date}}` render correctly when QuickAdd creates the note, not only with the core Templates plugin
+- [ ] Repo note: change `folder` to the real desktop path once it's decided (see D6)
+
+## L4. Metadata Menu file classes
+- [ ] Set the file class folder (for example `Templates/FileClasses`)
+- [ ] **Work item** class
+	- [ ] `priority` dropdown: `1 Urgent`, `2 High`, `3 Normal`, `4 Low`
+	- [ ] `status` and `stage` dropdowns (values from L3)
+	- [ ] `repo` as a link limited to `Repos/`
+	- [ ] `depends_on` as a multi-link
+- [ ] **Repo** class: `kind` dropdown (web / cli / library / database)
+- [ ] Assign classes by folder query (lifecycle folders → Work item, `Repos/` → Repo) rather than a `fileClass:` property, so the runner doesn't have to handle an extra field
+
+## L5. QuickAdd
+- [ ] "New work item": uses `Templates/Work item.md`, saves to `Filed/`, asks for a title and then a repo from `Repos/`
+- [ ] "New repo note": uses `Templates/Repo note.md`, saves to `Repos/`
+
+## L6. Obsidian Git (laptop)
+- [ ] Set the auto pull interval to about 5 minutes so the runner's updates arrive without editing anything
+- [ ] Check the conflict setting against the "human's version wins" rule (the runner enforces that rule on its side)
+
+## L7. Views
+- [ ] A dashboard note (Bases or Dataview): For you, Blocked, Queued with its `waiting` reason, and Active with its stage
+
+## L8. GitHub prep (in the browser)
+- [ ] Create the runner repo (it can stay private until phase 7)
+- [ ] Choose the first target repo for phase 1
+- [ ] On the target repo, turn on branch protection for `main` with required checks
+- [ ] On the target repo, turn on "Allow auto-merge"
+	- On GitHub Free, branch protection and auto-merge only work on **public** repos (see open question 5)
+- [ ] Write the first repo note in `Repos/`
+
+## L9. Runner work that can start on the laptop (optional)
+- [ ] Scaffold the TypeScript project and its CI
+- [ ] Write the picking function and its unit tests (it's a pure function, so it doesn't need the desktop)
+
+---
+
+# Desktop bucket
+
+## D1. Keep it always on
+- [ ] Power settings: never sleep, hibernate off
+- [ ] Automatic sign-in (Sysinternals Autologon)
+- [ ] Windows Update active hours and restart policy, so it doesn't reboot by surprise in the middle of a stage
+- [ ] Turn on long paths (the `LongPathsEnabled` registry setting)
+
+## D2. Core tools
+- [ ] Git for Windows
+	- [ ] Set name and email
+	- [ ] `git config --global core.longpaths true`
+- [ ] GitHub CLI, then `gh auth login`
+- [ ] Node LTS
+
+## D3. Claude Code
+- [ ] Install it and sign in with the subscription plan
+- [ ] **Make sure `ANTHROPIC_API_KEY` is not set anywhere.** If it is, sessions bill the API instead of the plan
+- [ ] Test a headless run: `claude -p "hello" --model haiku --output-format json`, and check that `total_cost_usd` comes back
+
+## D4. WSL2 and Docker Desktop
+- [ ] Turn on WSL2 and install Docker Desktop with the WSL2 backend
+- [ ] Turn on "Start Docker Desktop when you sign in"
+- [ ] Create `%USERPROFILE%\.wslconfig` with `memory=8GB` (optionally also `processors` and `swap`), then run `wsl --shutdown`
+- [ ] Check it works with `docker run hello-world`
+- [ ] Pre-pull `postgres:16`, the Playwright image and VHS
+
+## D5. Vault clone and sync test
+- [ ] Clone `AgenticQueue` onto the local drive (Obsidian isn't needed on the desktop)
+- [ ] Give the runner its own git author name so its commits stand out in history
+- [ ] Round-trip test: tick `ready` on the laptop and see it arrive on the desktop
+- [ ] Round-trip test: commit on the desktop and see it arrive on the laptop
+
+## D6. Code folders
+- [ ] Create `C:\code\` for repos and worktrees
+- [ ] Clone the first target repo
+- [ ] Add that repo's `.claude/settings.json`: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs
+- [ ] If its gate runs on Windows instead of Docker: `npx playwright install chromium`
+
+## D7. Runner and scheduler
+- [ ] Clone the runner repo, then `npm install` and build
+- [ ] Task Scheduler task
+	- [ ] Runs every 5 minutes
+	- [ ] Runs as your user, only when signed in (Docker and Claude credentials need the session)
+	- [ ] Hidden window
+	- [ ] "Do not start a new instance" so runs can't overlap
+
+## D8. Phase 1 checks
+- [ ] Run `queue gate` by hand on the first repo
+- [ ] Run one build stage by hand and record its turns, `total_cost_usd` and how long it took
+- [ ] Reboot test: auto sign-in works, Docker starts, the scheduled task fires, and the interrupted stage counts as one attempt
+- [ ] Optional: RDP or Tailscale to check on the desktop from the laptop
+
+---
+
+# Open Questions
+Each has a recommendation, so "agreed" is enough to settle it.
+
+1. **Who writes `status: dropped`?** The sign-off stage says the human does, but the ownership rule says only the runner writes `status`.
+	- *Recommendation:* add a human checkbox, `dropped`, and let the runner set the status.
+2. **Who owns `paused`?** The human pauses items, and the watchdog also pauses them, so both would write it.
+	- *Recommendation:* make `paused` human-only, and have the watchdog use `blocked` with `paused_reason`.
+3. **Where does runner state live** (locks, `end.json`, `result.json`, logs)?
+	- *Recommendation:* outside the vault, for example `C:\queue\state`, so it never syncs.
+4. **Where does the daily budget and `active_hours` setting go?**
+	- *Recommendation:* a `Queue settings.md` note in the vault, so it can be changed from the laptop.
+5. **Target repos on GitHub Free:** branch protection and auto-merge need public repos.
+	- *Recommendation:* keep portfolio-safe repos public; for private ones use `push_branches: false` or a merge lane without auto-merge.
+6. **Should the vault repo stay private?** The runner repo is the public showpiece, and the vault will hold work items.
+	- *Recommendation:* keep the vault private.
