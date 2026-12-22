@@ -19,7 +19,7 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 - **Metadata Menu:** no file classes are set up, so there are no dropdowns for `priority`, `status`, `stage` or `kind`.
 - **QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.
 - **Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.
-- **Folder name:** the folder is `For You` but the design says `For you`. The runner has to match exactly, so pick one.
+- ~~**Folder name:** the folder and the design doc used different capitalization.~~ Settled: `For You` everywhere. The runner has to match it exactly.
 - **Empty folders:** `Completed/2026/12`, `Completed/2027/1` and `Queue Report/` have no `.gitkeep`, so git doesn't track them and they won't reach the desktop. Also, `1` doesn't match the `YYYY/MM` format, which would be `01`.
 - **Git branches:** there's a leftover local `main` branch next to `master`, and only `origin/master` is on the remote.
 
@@ -28,10 +28,11 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 # Laptop bucket
 
 ## L1. Vault structure cleanup
-- [x] Rename `For You` → `For you`, or update the design doc to match the folder ✅ 2026-12-21
+- [x] Use `For You` for the folder and in every doc, matching what git already tracks ✅ 2026-12-21
 - [x] Decide whether the report is a folder (`Queue Report/`) or one note (`Queue report.md`, as the design says) ✅ 2026-12-21
-	- Folder set up at C:\Users\LeviJKuhn\Documents\ImportantFilesLocal\AgenticQueue\Queue Report
-- [ ] Add `Checkups.md`
+	- Folder set up
+- [x] Add a `Checkups/` folder with a `.gitkeep` (a folder instead of `Checkups.md`: one note per checkup) ✅ 2026-12-21
+- [x] Add `CLAUDE.md` at the vault root with the public-output rule and the paused/blocked rule ✅ 2026-12-21
 - [ ] Add `Queue settings.md` at the vault root with a `queue_paused` checkbox (open question 4). You edit it from the laptop; the runner only reads it
 - [ ] Delete the empty `Completed/2026/12` and `Completed/2027/1` folders; the runner creates `YYYY/MM` folders when it needs them
 - [ ] Delete the stale local `main` branch, or settle on `main` everywhere
@@ -43,19 +44,20 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] **Number:** `attempts`
 - [ ] **List:** `depends_on`, `services`
 - [ ] **Date:** `created`
-- [ ] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `paused_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`)
+- [ ] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`)
 
 ## L3. Template properties
 - [ ] Write down the allowed values (suggested; the design doc doesn't list them yet):
 	- `status`: filed / queued / active / for_you / blocked / merged / dropped
 	- `stage`: design / design_review / build / gate / code_review / fix / break_it / packet / signoff / merge
 - [ ] Write down who owns every property, not just the 7 the design doc covers
-	- Runner-owned: `status`, `stage`, `waiting`, `blocked`, `attempts`, `branch`, `pr`, `paused_reason`
+	- Runner-owned: `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch`, `pr`
 		- When `dropped` is ticked, the runner sets `status: dropped` (open question 1)
-		- When the watchdog stops an item, it sets `blocked` and `paused_reason`, never `paused` (open question 2)
+		- When the watchdog or a checkup stops an item, it sets `blocked` and `blocked_reason`, never `paused` (open question 2)
 	- Human-owned: `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `priority`
 	- Human-owned, runner reads only: everything in `Queue settings.md`
 - [ ] Remember the vault is public (open question 6): never put secrets, keys or private details in a work item's Context or Requirements
+- [x] Rename `paused_reason` to `blocked_reason` in `Templates/Work item.md` ✅ 2026-12-21
 - [ ] Replace the `repo: "[[]]"` placeholder in `Templates/Work item.md` with an empty value that QuickAdd or Metadata Menu fills in
 - [ ] Make sure `{{title}}` and `{{date}}` render correctly when QuickAdd creates the note, not only with the core Templates plugin
 - [ ] Repo note: change `folder` to the real desktop path once it's decided (see D6)
@@ -77,14 +79,21 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 ## L6. Obsidian Git (laptop)
 - [ ] Set the auto pull interval to about 5 minutes so the runner's updates arrive without editing anything
 - [ ] Check the conflict setting against the "human's version wins" rule (the runner enforces that rule on its side)
+- [x] Install `gitleaks` on the laptop (`winget install Gitleaks.Gitleaks`) ✅ 2026-12-21
+- [x] Add a pre-commit hook (`.git/hooks/pre-commit`) that blocks any commit containing a secret, or any commit at all if `gitleaks` is missing ✅ 2026-12-21
+	- Git doesn't sync hooks, so a fresh clone on another laptop needs it again
+- [x] Add `.gitleaks.toml`, which skips only the bundled plugin code (`main.js`) because it causes false alarms ✅ 2026-12-21
+- [ ] Restart Obsidian, edit a note, and confirm the auto-commit still goes through
 
 ## L7. Views
-- [ ] A dashboard note (Bases or Dataview): For you, Blocked, Queued with its `waiting` reason, and Active with its stage
+- [ ] A dashboard note (Bases or Dataview): For You, Blocked, Queued with its `waiting` reason, and Active with its stage
 
 ## L8. GitHub prep (in the browser)
 - [ ] Create the runner repo ~~(it can stay private until phase 7)~~ as public from the start (open question 6)
 - [ ] Make the `AgenticQueue` vault repo public (open question 6)
-	- [ ] First, look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files
+	- [ ] First, look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files. Run `gitleaks` over the history too; it finds secrets, but you still need to look for personal details yourself
+	- [x] Decide whether your commit email can be public. Every vault commit so far carries your real address. To hide it, switch to GitHub's `noreply` address for new commits; the old commits need a history rewrite, or a fresh repo ✅ 2026-12-21
+		- I dont care if they see my email address. 
 	- [ ] Then change it under Settings → General → Danger Zone → Change visibility
 	- [ ] Expand `README.md` (currently just a title): what the vault is, how items move through the folders, and a link to the runner repo
 - [ ] Choose the first target repo for phase 1
@@ -104,6 +113,18 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- [ ] On every run, the runner treats the flag file or `queue_paused` in `Queue settings.md` as paused. If a stage is still running, it does the same hard stop
 	- [ ] A hard-stopped stage doesn't count as an attempt, and the item restarts that stage on resume
 	- [ ] Unit tests for the paused check and for "a hard stop isn't an attempt"
+- [ ] Public output (open question 6)
+	- [ ] Write `prompts/shared/public-output.md` in the runner repo: everything written to the vault, commits or PRs is public, so summarize logs and never include secrets, personal details or full local paths
+	- [ ] Have the runner add that file to every stage and checkup prompt, with a unit test that no prompt goes out without it
+	- [ ] Run `gitleaks` before every vault or branch push. If it finds something, or isn't installed, stop the push and report it without printing the secret
+	- [ ] Unit test: a planted fake secret stops the push
+- [ ] Watchdog and checkup (phase 5)
+	- [ ] A broken worktree sets `blocked` and `blocked_reason` on the item, never `paused`
+	- [ ] Docker down or low disk pauses the queue with the flag file in the state folder, never by writing `queue_paused`. Record the reason in the flag file so the report can show it
+	- [ ] Each checkup writes `Checkups/YYYY-MM-DD HHmm.md` with the trigger, findings and actions
+	- [ ] Delete checkup notes older than 30 days, going by the date in the filename and leaving `.gitkeep` alone
+	- [ ] Link new checkup notes in the morning report
+	- [ ] Unit tests for each of these rules
 
 ---
 
@@ -121,6 +142,7 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- [ ] `git config --global core.longpaths true`
 - [ ] GitHub CLI, then `gh auth login`
 - [ ] Node LTS
+- [ ] `gitleaks`, and check that `gitleaks version` works in a new terminal (already on the laptop, see L6)
 
 ## D3. Claude Code
 - [ ] Install it and sign in with the subscription plan
@@ -162,6 +184,7 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] Run one build stage by hand and record its turns, `total_cost_usd` and how long it took
 - [ ] Reboot test: auto sign-in works, Docker starts, the scheduled task fires, and the interrupted stage counts as one attempt
 - [ ] Hard-stop test: click "Pause queue" during a build. The session and containers stop, memory frees up, `attempts` stays the same, and "Resume queue" restarts the stage
+- [ ] Secret scan test: commit a fake key on a throwaway `claude/` branch and confirm the runner refuses to push it, then delete the branch
 - [ ] Optional: RDP or Tailscale to check on the desktop from the laptop
 
 ---
@@ -175,6 +198,7 @@ Each has a recommendation, so "agreed" is enough to settle it.
 2. **Who owns `paused`?** The human pauses items, and the watchdog also pauses them, so both would write it.
 	- *Recommendation:* make `paused` human-only, and have the watchdog use `blocked` with `paused_reason`.
 	- Agreed.
+	- Update: the same goes for the checkup, and `paused_reason` is now `blocked_reason`.
 3. **Where does runner state live** (locks, `end.json`, `result.json`, logs)?
 	- *Recommendation:* outside the vault, for example `C:\queue\state`, so it never syncs.
 	- Agreed.

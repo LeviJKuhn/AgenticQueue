@@ -1,7 +1,7 @@
 ---
 Category: Claude
 Status: Brainstorming
-Last Updated: 12/20/2026
+Last Updated: 12/21/2026
 tags:
   - agentic-queue
   - planning
@@ -49,25 +49,27 @@ A summary of the structures, decisions and reasoning behind a small-scale, singl
 
 ## 2. Work item lifecycle (folders)
 
-`Filed` → (human ticks `ready`) → `Queued` → `Active` → `For you` → (signed off and merged) → `Completed/YYYY/MM`
+`Filed` → (human ticks `ready`) → `Queued` → `Active` → `For You` → (signed off and merged) → `Completed/YYYY/MM`
 
 | Folder | Meaning |
 |---|---|
 | `Filed` | Made from a template, repo chosen. Nothing happens until `ready` is ticked. |
 | `Queued` | Ready, and waiting for its turn or for a dependency. |
 | `Active` | A stage is running, or the item is between stages. |
-| `For you` | The packet is ready, or the item is blocked. The human signs off or asks for changes. |
+| `For You` | The packet is ready, or the item is blocked. The human signs off or asks for changes. |
 | `Completed/YYYY/MM` | Merged or dropped. |
 
-**Properties:** `repo`, `status`, `ready`, `stage`, `priority`, `depends_on`, `waiting`, `paused`, `signed_off`, `changes_requested`, `branch`, `pr`, `attempts`.
+**Properties:** `repo`, `status`, `ready`, `stage`, `priority`, `depends_on`, `waiting`, `blocked`, `blocked_reason`, `paused`, `signed_off`, `changes_requested`, `dropped`, `branch`, `pr`, `attempts`.
+
+**Paused and blocked are different.** `paused` is set only by the human and means "don't work on this right now". `blocked` with `blocked_reason` is set by the runner, watchdog or checkup and means the item hit a problem and needs the human; the item moves to `For You`.
 
 **Vault sync through git** (Obsidian Git plugin on the laptop; the runner does its own pull, commit and push on the desktop, so Obsidian doesn't need to be open there).
-- **Why conflicts are rare:** ownership of properties is split. The runner writes only `status`, `stage` and `waiting`; the human writes only `ready`, `signed_off`, `changes_requested` and `priority`. If a conflict does happen, the human's version wins and the runner reports it.
+- **Why conflicts are rare:** ownership of properties is split. The runner writes only `status`, `stage`, `waiting`, `blocked`, `blocked_reason`, `attempts`, `branch` and `pr`; the human writes only `ready`, `signed_off`, `changes_requested`, `dropped`, `paused` and `priority`. If a conflict does happen, the human's version wins and the runner reports it.
 - Videos are recorded small (WebM, 720p, a few MB). If the repo grows past about 1 GB, old videos move to Git LFS or get pruned.
 
 ## 3. Two lanes and one heavy-job lock
 
-- **Pipeline lane:** takes one item at a time from design to `For you`.
+- **Pipeline lane:** takes one item at a time from design to `For You`.
 - **Merge lane:** merges signed-off items alongside the pipeline.
 - **The heavy-job lock** covers builds, test runs, containers and recordings. Both lanes share it.
 
@@ -112,14 +114,16 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 ## 7. Git and GitHub
 
 - Each item gets a worktree and a `claude/<item>` branch.
-- **Sessions can't push.** The runner pushes only `claude/` branches and opens a draft PR when an item reaches `For you`.
+- **Sessions can't push.** The runner pushes only `claude/` branches and opens a draft PR when an item reaches `For You`.
 - `main` is protected and changes only through PRs with passing GitHub Actions. The merge lane uses `gh pr merge --squash --auto`.
 - **Why PRs:** CI re-runs the tests for free, diffs are readable from any machine, and it's how teams work, which matters for the portfolio. ~~A `push_branches: false` option keeps a repo local-only.~~
 
 ## 8. Safety rails
 
 - **Permissions:** each repo's `.claude/settings.json` allows edits, `queue gate` and local git, and denies `git push`, `gh` and network installs. There's no `--dangerously-skip-permissions`.
-- **Limits per item:** 3 attempts per stage, 2 fix rounds, `--max-turns` per stage, and a time limit per stage. Past any limit the item goes to `For you` as blocked, with the reason.
+- **Limits per item:** 3 attempts per stage, 2 fix rounds, `--max-turns` per stage, and a time limit per stage. Past any limit the item goes to `For You` as blocked, with the reason.
+- **Public output:** the vault and all repos are public. The runner adds one shared rule file (`prompts/shared/public-output.md` in the runner repo) to every stage and checkup prompt: summarize logs, and never include secrets, personal details or full local paths. The vault's `CLAUDE.md` has the same rule for sessions opened in the vault.
+- **Secret scan:** the runner runs `gitleaks` before every vault or branch push, and stops the push if it finds something. Models can miss instructions, so this is the real safeguard for secrets.
 - **Why:** nothing can loop all night, and nothing can reach `main` without human sign-off and green CI.
 
 # Priority and dependencies
@@ -204,21 +208,21 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 # Running unattended
 
-1. **A blocked item never stops the queue.** It goes to `For you` with its reason, and the pipeline moves on.
+1. **A blocked item never stops the queue.** It goes to `For You` with its reason, and the pipeline moves on.
 2. **Usage limits are normal.** "Usage limit reached" doesn't count as an attempt. The runner notes when the limit resets and resumes after it.
 3. ~~**A daily budget.** The runner adds up each session's `total_cost_usd` and stops starting stages past a configurable daily limit, so the queue can't use up a week's allowance in two nights and personal use keeps some headroom. `active_hours` can restrict the queue to nights and class times.~~
    **A pause switch.** No usage budget and no set hours: the queue runs whenever it isn't paused. "Pause queue" and "Resume queue" shortcuts on the desktop, or the `queue_paused` checkbox in `Queue settings.md` from the laptop, turn it off and on. Pausing is a hard stop: the running session and its containers stop right away, it doesn't count as an attempt, and the stage restarts on resume.
 4. **It survives a reboot.** The desktop never sleeps and signs in automatically, Docker starts at sign-in, and an interrupted stage counts as one attempt and starts again.
-5. **A morning report** (`Queue report.md`, no tokens): what reached `For you` or merged, what's blocked and why, what's waiting and on what, and the usage spent.
-6. **The watchdog** (every 30 minutes, rules in code, no tokens). Each rule either fixes the problem or pauses just the affected item:
+5. **A morning report** (in `Queue Report/`, no tokens): what reached `For You` or merged, what's blocked and why, what's waiting and on what, the usage spent, and links to any new checkup notes.
+6. **The watchdog** (every 30 minutes, rules in code, no tokens). Each rule fixes the problem, blocks just the affected item, or, for machine-wide problems, pauses the queue:
    - a session past its time limit, or silent for 30 minutes → stop it and count an attempt;
    - the same failure 3 times → blocked, with the errors;
    - a lock held by a process that's gone → release it;
-   - a broken worktree git state → pause the item;
-   - Docker not answering, or low disk → pause the whole queue and report it;
+   - a broken worktree git state → block the item, with the reason;
+   - Docker not answering, or low disk → pause the whole queue with the flag file in the runner's state folder, and report it. It never writes `queue_paused`, which the runner only reads;
    - a vault pull conflict → keep the human's version and report it;
    - nothing moved in 3 hours with work queued ~~and budget left~~ → start a checkup.
-7. **The checkup** (Sonnet, on demand only, at most 4 a day). It reads the logs and the stuck items, then re-queues, pauses or blocks them, or files an Urgent Fix item against the runner's own repo. It never edits the running runner: fixes go through the queue and need sign-off. It logs to `Checkups.md`.
+7. **The checkup** (Sonnet, on demand only, at most 4 a day). It reads the logs and the stuck items, then re-queues them or blocks them with a `blocked_reason`, or files an Urgent Fix item against the runner's own repo. It never sets `paused`, and it never edits the running runner: fixes go through the queue and need sign-off. Each checkup writes one short note, `Checkups/YYYY-MM-DD HHmm.md`, with the trigger, findings and actions. The runner deletes notes older than 30 days; they stay in git history.
 
 **Why rules first and the checkup only on demand:** comparable agentic queues jam from time to time, so self-monitoring is needed. But a model checkup on a fixed schedule costs a meaningful amount per run, and run every 30 minutes it would exceed the whole daily usage several times over. Free rules catch the common jams; the model handles only what the rules don't cover.
 
@@ -252,10 +256,10 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 # Phased rollout
 
 1. **The desktop, the runner and the build stage:** environment setup, one repo note and `queue gate`, folders and the template, the picking function with its tests, usage-limit handling ~~and the daily budget~~ and the pause switch, then **measure a real build session**.
-2. **Design, review, fix and `For you`:** the design and design-review stages, code review plus fix (2-round limit), Haiku packet text, a draft PR, and the morning report.
+2. **Design, review, fix and `For You`:** the design and design-review stages, code review plus fix (2-round limit), Haiku packet text, a draft PR, and the morning report.
 3. **Sign-off and the merge lane:** sign-off, changes requested and dropped; rebase with a session only on conflict; auto-merge behind CI; dependents unblock on merge.
 4. **The demo and the packet:** the Playwright or terminal demo written in build, recorded by the runner, and summarized by Haiku without images.
-5. **The watchdog and the checkup:** the rules (each unit-tested), pausing, and an on-demand checkup capped per day.
+5. **The watchdog and the checkup:** the rules (each unit-tested), blocking stuck items, pausing the queue, and an on-demand checkup capped per day, with its notes and their 30-day cleanup.
 6. **Cheap validation, mini break it, and a second language:** lint and audit in the gate, the break-it checklist, and a second repo of a different language and kind with no runner changes.
 7. **The portfolio:** the repo goes public with CI and a diagram, the queue builds its own later phases, and the design decisions page and a month of measured results are published.
 

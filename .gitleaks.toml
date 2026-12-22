@@ -1,0 +1,9 @@
+# gitleaks settings, used by the laptop's pre-commit hook and by the runner.
+[extend]
+useDefault = true
+
+# Minified plugin code trips the generic key rule (class names like "Tokens").
+# Only main.js is skipped: plugin settings (data.json) are still scanned.
+[[allowlists]]
+description = "Bundled Obsidian plugin code"
+paths = ['''^\.obsidian/plugins/[^/]+/main\.js$''']

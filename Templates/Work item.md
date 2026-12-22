@@ -10,8 +10,8 @@ status: filed
 stage:
 waiting:
 blocked:
+blocked_reason:
 paused: false
-paused_reason:
 attempts: 0
 branch:
 pr:
