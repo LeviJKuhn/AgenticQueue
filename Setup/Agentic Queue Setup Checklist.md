@@ -77,11 +77,11 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] A dashboard note (Bases or Dataview): For you, Blocked, Queued with its `waiting` reason, and Active with its stage
 
 ## L8. GitHub prep (in the browser)
-- [ ] Create the runner repo (it can stay private until phase 7)
+- [ ] Create the runner repo ~~(it can stay private until phase 7)~~
 - [ ] Choose the first target repo for phase 1
 - [ ] On the target repo, turn on branch protection for `main` with required checks
 - [ ] On the target repo, turn on "Allow auto-merge"
-	- On GitHub Free, branch protection and auto-merge only work on **public** repos (see open question 5)
+	- ~~On GitHub Free, branch protection and auto-merge only work on **public** repos (see open question 5)~~
 - [ ] Write the first repo note in `Repos/`
 
 ## L9. Runner work that can start on the laptop (optional)
@@ -150,13 +150,19 @@ Each has a recommendation, so "agreed" is enough to settle it.
 
 1. **Who writes `status: dropped`?** The sign-off stage says the human does, but the ownership rule says only the runner writes `status`.
 	- *Recommendation:* add a human checkbox, `dropped`, and let the runner set the status.
+	- Agreed.
 2. **Who owns `paused`?** The human pauses items, and the watchdog also pauses them, so both would write it.
 	- *Recommendation:* make `paused` human-only, and have the watchdog use `blocked` with `paused_reason`.
+	- Agreed.
 3. **Where does runner state live** (locks, `end.json`, `result.json`, logs)?
 	- *Recommendation:* outside the vault, for example `C:\queue\state`, so it never syncs.
+	- Agreed.
 4. **Where does the daily budget and `active_hours` setting go?**
 	- *Recommendation:* a `Queue settings.md` note in the vault, so it can be changed from the laptop.
-5. **Target repos on GitHub Free:** branch protection and auto-merge need public repos.
-	- *Recommendation:* keep portfolio-safe repos public; for private ones use `push_branches: false` or a merge lane without auto-merge.
+	- Agreed.
+5. ~~**Target repos on GitHub Free:** branch protection and auto-merge need public repos.~~
+	- ~~*Recommendation:* keep portfolio-safe repos public; for private ones use `push_branches: false` or a merge lane without auto-merge.~~
+	- Resolved: all repos (the vault, the runner and target repos) are public, so branch protection and auto-merge work on GitHub Free.
 6. **Should the vault repo stay private?** The runner repo is the public showpiece, and the vault will hold work items.
 	- *Recommendation:* keep the vault private.
+	- No I want both to be public. 

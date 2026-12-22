@@ -223,7 +223,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 # Portfolio angle
 
-- **Build the runner personally, with Claude Code's help,** and be able to explain every part. The plan is a spec, not code to copy, and the public repo contains only original code.
+- **Build the runner personally, with Claude Code's help,** and be able to explain every part. The plan is a spec, not code to copy, and the public repo contains only original code, excluding obsidian plugins.
 - **A public GitHub repo:** the runner, unit tests in GitHub Actions (picking function, gate parsing, watchdog rules, limit handling), a sample repo note per language, and a README with a diagram.
 - **The queue builds itself:** later phases become work items on the runner's own repo. Their PRs and packets are the strongest demonstration.
 - **A design decisions page:** each choice with what was given up, and the numbers behind it.
