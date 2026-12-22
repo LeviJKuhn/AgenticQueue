@@ -1,7 +1,7 @@
 ---
 Category: Claude
 Status: In Progress
-Last Updated: 12/21/2026
+Last Updated: 12/22/2026
 tags:
   - agentic-queue
   - setup
@@ -20,8 +20,8 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 - **QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.
 - **Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.
 - ~~**Folder name:** the folder and the design doc used different capitalization.~~ Settled: `For You` everywhere. The runner has to match it exactly.
-- **Empty folders:** `Completed/2026/12`, `Completed/2027/1` and `Queue Report/` have no `.gitkeep`, so git doesn't track them and they won't reach the desktop. Also, `1` doesn't match the `YYYY/MM` format, which would be `01`.
-- **Git branches:** there's a leftover local `main` branch next to `master`, and only `origin/master` is on the remote.
+- ~~**Empty folders:** `Completed/2026/12`, `Completed/2027/1` and `Queue Report/` have no `.gitkeep`, so git doesn't track them and they won't reach the desktop. Also, `1` doesn't match the `YYYY/MM` format, which would be `01`.~~ Settled: `Queue Report/` has a `.gitkeep`, and the empty `Completed` subfolders are gone.
+- ~~**Git branches:** there's a leftover local `main` branch next to `master`, and only `origin/master` is on the remote.~~ Settled: `master` is the only branch.
 
 ---
 
@@ -33,10 +33,10 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 	- Folder set up
 - [x] Add a `Checkups/` folder with a `.gitkeep` (a folder instead of `Checkups.md`: one note per checkup) ✅ 2026-12-21
 - [x] Add `CLAUDE.md` at the vault root with the public-output rule and the paused/blocked rule ✅ 2026-12-21
-- [ ] Add `Queue settings.md` at the vault root with a `queue_paused` checkbox (open question 4). You edit it from the laptop; the runner only reads it
-- [ ] Delete the empty `Completed/2026/12` and `Completed/2027/1` folders; the runner creates `YYYY/MM` folders when it needs them
-- [ ] Delete the stale local `main` branch, or settle on `main` everywhere
-- [ ] Add `*.webm`, `*.png` and `*.gif` as `binary` in `.gitattributes`, ready for Git LFS later
+- [x] Add `Queue settings.md` at the vault root with a `queue_paused` checkbox (open question 4). You edit it from the laptop; the runner only reads it ✅ 2026-12-22
+- [x] Delete the empty `Completed/2026/12` and `Completed/2027/1` folders; the runner creates `YYYY/MM` folders when it needs them ✅ 2026-12-22
+- [x] Delete the stale local `main` branch, or settle on `main` everywhere ✅ 2026-12-22
+- [x] Add `*.webm`, `*.png` and `*.gif` as `binary` in `.gitattributes`, ready for Git LFS later ✅ 2026-12-22
 
 ## L2. Property types
 Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsidian closed.
