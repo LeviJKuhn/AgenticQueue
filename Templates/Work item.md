@@ -5,6 +5,7 @@ priority: 3 Normal
 depends_on: []
 signed_off: false
 changes_requested: false
+dropped: false
 status: filed
 stage:
 waiting:

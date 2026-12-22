@@ -114,7 +114,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 - Each item gets a worktree and a `claude/<item>` branch.
 - **Sessions can't push.** The runner pushes only `claude/` branches and opens a draft PR when an item reaches `For you`.
 - `main` is protected and changes only through PRs with passing GitHub Actions. The merge lane uses `gh pr merge --squash --auto`.
-- **Why PRs:** CI re-runs the tests for free, diffs are readable from any machine, and it's how teams work, which matters for the portfolio. A `push_branches: false` option keeps a repo local-only.
+- **Why PRs:** CI re-runs the tests for free, diffs are readable from any machine, and it's how teams work, which matters for the portfolio. ~~A `push_branches: false` option keeps a repo local-only.~~
 
 ## 8. Safety rails
 

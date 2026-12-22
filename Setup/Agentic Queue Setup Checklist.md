@@ -31,15 +31,16 @@ The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] a
 - [ ] Rename `For You` → `For you`, or update the design doc to match the folder
 - [ ] Decide whether the report is a folder (`Queue Report/`) or one note (`Queue report.md`, as the design says)
 - [ ] Add `Checkups.md`
+- [ ] Add `Queue settings.md` at the vault root with `daily_budget` and `active_hours` properties (open question 4). You edit it from the laptop; the runner only reads it
 - [ ] Delete the empty `Completed/2026/12` and `Completed/2027/1` folders; the runner creates `YYYY/MM` folders when it needs them
 - [ ] Delete the stale local `main` branch, or settle on `main` everywhere
 - [ ] Add `*.webm`, `*.png` and `*.gif` as `binary` in `.gitattributes`, ready for Git LFS later
 
 ## L2. Property types
 Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsidian closed.
-- [ ] **Checkbox:** `ready`, `signed_off`, `changes_requested`, `paused`, `push_branches`
-- [ ] **Number:** `attempts`
-- [ ] **List:** `depends_on`, `services`
+- [ ] **Checkbox:** `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, ~~`push_branches`~~
+- [ ] **Number:** `attempts`, `daily_budget`
+- [ ] **List:** `depends_on`, `services`, `active_hours`
 - [ ] **Date:** `created`
 - [ ] **Text:** `repo`, `status`, `stage`, `waiting`, `blocked`, `paused_reason`, `branch`, `pr`, `priority`, `kind`, `image`, `folder`, `main_branch`, and the command fields (`setup`, `build`, `test`, `lint`, `audit`, `demo`)
 
@@ -49,8 +50,11 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- `stage`: design / design_review / build / gate / code_review / fix / break_it / packet / signoff / merge
 - [ ] Write down who owns every property, not just the 7 the design doc covers
 	- Runner-owned: `status`, `stage`, `waiting`, `blocked`, `attempts`, `branch`, `pr`, `paused_reason`
-	- Human-owned: `ready`, `signed_off`, `changes_requested`, `priority`
-	- Undecided: `paused` (see open question 2)
+		- When `dropped` is ticked, the runner sets `status: dropped` (open question 1)
+		- When the watchdog stops an item, it sets `blocked` and `paused_reason`, never `paused` (open question 2)
+	- Human-owned: `ready`, `signed_off`, `changes_requested`, `dropped`, `paused`, `priority`
+	- Human-owned, runner reads only: everything in `Queue settings.md`
+- [ ] Remember the vault is public (open question 6): never put secrets, keys or private details in a work item's Context or Requirements
 - [ ] Replace the `repo: "[[]]"` placeholder in `Templates/Work item.md` with an empty value that QuickAdd or Metadata Menu fills in
 - [ ] Make sure `{{title}}` and `{{date}}` render correctly when QuickAdd creates the note, not only with the core Templates plugin
 - [ ] Repo note: change `folder` to the real desktop path once it's decided (see D6)
@@ -77,7 +81,11 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] A dashboard note (Bases or Dataview): For you, Blocked, Queued with its `waiting` reason, and Active with its stage
 
 ## L8. GitHub prep (in the browser)
-- [ ] Create the runner repo ~~(it can stay private until phase 7)~~
+- [ ] Create the runner repo ~~(it can stay private until phase 7)~~ as public from the start (open question 6)
+- [ ] Make the `AgenticQueue` vault repo public (open question 6)
+	- [ ] First, look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files
+	- [ ] Then change it under Settings → General → Danger Zone → Change visibility
+	- [ ] Expand `README.md` (currently just a title): what the vault is, how items move through the folders, and a link to the runner repo
 - [ ] Choose the first target repo for phase 1
 - [ ] On the target repo, turn on branch protection for `main` with required checks
 - [ ] On the target repo, turn on "Allow auto-merge"
@@ -87,6 +95,9 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 ## L9. Runner work that can start on the laptop (optional)
 - [ ] Scaffold the TypeScript project and its CI
 - [ ] Write the picking function and its unit tests (it's a pure function, so it doesn't need the desktop)
+	- [ ] Include tests for `dropped` (dependents go to blocked, "dependency dropped") and `paused` (skipped)
+- [ ] Make the runner state folder a config setting, outside the vault and outside any repo (open question 3)
+- [ ] Have the runner read `daily_budget` and `active_hours` from `Queue settings.md` (open question 4)
 
 ---
 
@@ -122,9 +133,11 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] Give the runner its own git author name so its commits stand out in history
 - [ ] Round-trip test: tick `ready` on the laptop and see it arrive on the desktop
 - [ ] Round-trip test: commit on the desktop and see it arrive on the laptop
+- [ ] Round-trip test: change `daily_budget` in `Queue settings.md` on the laptop and confirm the runner picks it up
 
 ## D6. Code folders
 - [ ] Create `C:\code\` for repos and worktrees
+- [ ] Create `C:\queue\state\` for locks, `end.json`, `result.json` and logs. It sits outside the vault and outside any repo, so it never syncs or ends up in public history (open question 3)
 - [ ] Clone the first target repo
 - [ ] Add that repo's `.claude/settings.json`: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs
 - [ ] If its gate runs on Windows instead of Docker: `npx playwright install chromium`

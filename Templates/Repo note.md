@@ -10,7 +10,6 @@ test:
 lint:
 audit:
 demo:
-push_branches: true
 ---
 # {{title}}
 
