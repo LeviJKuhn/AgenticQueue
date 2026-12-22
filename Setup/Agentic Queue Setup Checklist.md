@@ -1,5 +1,7 @@
-
 The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] and [[Agentic Queue Setup]]. Split into what can be done on the laptop and what needs the desktop.
+
+Work through each bucket from top to bottom: nothing depends on a later step in the same bucket. If a section needs something from the other bucket first, it says so at the top.
+
 ## Where things stand
 
 **Done:** the vault and its lifecycle folders exist. Six community plugins are installed. Git is set up with `.gitignore`, `.gitattributes`, a GitHub remote and Obsidian Git auto-commit. The core Templates plugin points at `Templates/`, which holds a work item template and a repo note template.
@@ -53,12 +55,9 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- Added a reminder to `Templates/Work item.md`
 - [x] Rename `paused_reason` to `blocked_reason` in `Templates/Work item.md` ✅ 2026-12-21
 - [x] Replace the `repo: "[[]]"` placeholder in `Templates/Work item.md` with an empty value that QuickAdd or Metadata Menu fills in ✅ 2026-12-22
-- [ ] Make sure `{{title}}` and `{{date}}` render correctly when QuickAdd creates the note, not only with the core Templates plugin
-	- QuickAdd 2.35.2's code handles both: `{{date}}` becomes `YYYY-MM-DD` and `{{title}}` becomes the file name. Tick this once the first note made in L5 looks right
-- [ ] Repo note: change `folder` to the real desktop path once it's decided (see D6)
-	- The template already uses `C:/code/project-name`, matching the `C:\code\` planned in D6. Nothing to change unless that moves
 
 ## L4. Metadata Menu file classes
+- [ ] Settle open question 8 (whether to remove `blocked`), so the class starts with the right properties
 - [ ] Set the file class folder (for example `Templates/FileClasses`)
 - [ ] **Work item** class
 	- [ ] `priority` dropdown: `1 Urgent`, `2 High`, `3 Normal`, `4 Low`
@@ -68,17 +67,23 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] **Repo** class: `kind` dropdown (web / cli / library / database)
 - [ ] Assign classes by folder query (lifecycle folders → Work item, `Repos/` → Repo) rather than a `fileClass:` property, so the runner doesn't have to handle an extra field
 
-## L5. QuickAdd
-- [ ] "New work item": uses `Templates/Work item.md`, saves to `Filed/`, asks for a title and then a repo from `Repos/`
+## L5. QuickAdd and the first notes
 - [ ] "New repo note": uses `Templates/Repo note.md`, saves to `Repos/`
+- [ ] Choose the first target repo for phase 1
+- [ ] Write the first repo note in `Repos/`, using "New repo note"
+	- [ ] Set `folder` to the repo's path on the desktop, under `C:/code/` (the folder D6 creates)
+- [ ] "New work item": uses `Templates/Work item.md`, saves to `Filed/`, asks for a title and then a repo from `Repos/`
+- [ ] Make a first work item with it, leaving `ready` unticked
+- [ ] Make sure `{{title}}` and `{{date}}` rendered correctly in both notes
+	- QuickAdd 2.35.2's code handles both: `{{date}}` becomes `YYYY-MM-DD` and `{{title}}` becomes the file name
 
 ## L6. Obsidian Git (laptop)
-- [ ] Set the auto pull interval to about 5 minutes so the runner's updates arrive without editing anything
-- [ ] Check the conflict setting against the "human's version wins" rule (the runner enforces that rule on its side)
 - [x] Install `gitleaks` on the laptop (`winget install Gitleaks.Gitleaks`) ✅ 2026-12-21
 - [x] Add a pre-commit hook (`.git/hooks/pre-commit`) that blocks any commit containing a secret, or any commit at all if `gitleaks` is missing ✅ 2026-12-21
 	- Git doesn't sync hooks, so a fresh clone on another laptop needs it again
 - [x] Add `.gitleaks.toml`, which skips only the bundled plugin code (`main.js`) because it causes false alarms ✅ 2026-12-21
+- [ ] Set the auto pull interval to about 5 minutes so the runner's updates arrive without editing anything
+- [ ] Check the conflict setting against the "human's version wins" rule (the runner enforces that rule on its side)
 - [ ] Restart Obsidian, edit a note, and confirm the auto-commit still goes through
 
 ## L7. Views
@@ -87,33 +92,45 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 ## L8. GitHub prep (in the browser)
 - [ ] Create the runner repo ~~(it can stay private until phase 7)~~ as public from the start (open question 6)
 - [ ] Make the `AgenticQueue` vault repo public (open question 6)
-	- [ ] First, look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files. Run `gitleaks` over the history too; it finds secrets, but you still need to look for personal details yourself
 	- [x] Decide whether your commit email can be public. Every vault commit so far carries your real address. To hide it, switch to GitHub's `noreply` address for new commits; the old commits need a history rewrite, or a fresh repo ✅ 2026-12-21
 		- I dont care if they see my email address. 
-	- [ ] Then change it under Settings → General → Danger Zone → Change visibility
 	- [ ] Expand `README.md` (currently just a title): what the vault is, how items move through the folders, and a link to the runner repo
-- [ ] Choose the first target repo for phase 1
+	- [ ] Look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files. Run `gitleaks` over the history too; it finds secrets, but you still need to look for personal details yourself
+	- [ ] Then change it under Settings → General → Danger Zone → Change visibility
+- [ ] Make sure the target repo is public and has a GitHub Actions workflow that has run at least once. GitHub only offers a check as "required" after it has run
 - [ ] On the target repo, turn on branch protection for `main` with required checks
 - [ ] On the target repo, turn on "Allow auto-merge"
 	- ~~On GitHub Free, branch protection and auto-merge only work on **public** repos (see open question 5)~~
-- [ ] Write the first repo note in `Repos/`
 
-## L9. Runner work that can start on the laptop (optional)
+## L9. Runner: phase 1
+D7 installs this on the desktop, so it has to be finished first.
 - [ ] Scaffold the TypeScript project and its CI
+- [ ] Make the runner state folder a config setting, outside the vault and outside any repo (open question 3)
+- [ ] Settle open question 7 (who unticks `changes_requested`)
 - [ ] Write the picking function and its unit tests (it's a pure function, so it doesn't need the desktop)
 	- [ ] Include tests for `dropped` (dependents go to blocked, "dependency dropped") and `paused` (skipped)
-- [ ] Make the runner state folder a config setting, outside the vault and outside any repo (open question 3)
+- [ ] Secret scan before pushes (open question 6)
+	- [ ] Run `gitleaks` before every vault or branch push. If it finds something, or isn't installed, stop the push and report it without printing the secret
+	- [ ] Unit test: a planted fake secret stops the push
+- [ ] Vault sync: pull, read the notes, write only runner-owned properties, move items between folders, commit and push
+- [ ] `queue gate`: takes the heavy-job lock, starts the services, runs the repo note's commands and prints the counts
+- [ ] Stage prompts (open question 6)
+	- [ ] Write `prompts/shared/public-output.md` in the runner repo: everything written to the vault, commits or PRs is public, so summarize logs and never include secrets, personal details or full local paths
+	- [ ] Write the build stage prompt
+	- [ ] Have the runner add the shared file to every stage and checkup prompt, with a unit test that no prompt goes out without it
+- [ ] Stage launcher: starts `claude -p` in the item's worktree, writes `end.json` when it exits, then reads `result.json` and moves the item on
+	- [ ] "Usage limit reached" doesn't count as an attempt, and the stage resumes after the limit resets
+	- [ ] A stage interrupted by a reboot counts as one attempt and starts again
 - [ ] Pause switch (open question 4)
 	- [ ] `queue pause`: writes a flag file in the state folder, then hard-stops right away by ending the running Claude session and stopping its containers
 	- [ ] `queue resume`: deletes the flag file
 	- [ ] On every run, the runner treats the flag file or `queue_paused` in `Queue settings.md` as paused. If a stage is still running, it does the same hard stop
 	- [ ] A hard-stopped stage doesn't count as an attempt, and the item restarts that stage on resume
 	- [ ] Unit tests for the paused check and for "a hard stop isn't an attempt"
-- [ ] Public output (open question 6)
-	- [ ] Write `prompts/shared/public-output.md` in the runner repo: everything written to the vault, commits or PRs is public, so summarize logs and never include secrets, personal details or full local paths
-	- [ ] Have the runner add that file to every stage and checkup prompt, with a unit test that no prompt goes out without it
-	- [ ] Run `gitleaks` before every vault or branch push. If it finds something, or isn't installed, stop the push and report it without printing the secret
-	- [ ] Unit test: a planted fake secret stops the push
+
+## L10. Runner: later phases
+Start this after the phase 1 checks (D9) pass. By then it can go through the queue as work items.
+- [ ] Morning report (phase 2): writes to `Queue Report/`
 - [ ] Watchdog and checkup (phase 5)
 	- [ ] A broken worktree sets `blocked` and `blocked_reason` on the item, never `paused`
 	- [ ] Docker down or low disk pauses the queue with the flag file in the state folder, never by writing `queue_paused`. Record the reason in the flag file so the report can show it
@@ -131,6 +148,7 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] Automatic sign-in (Sysinternals Autologon)
 - [ ] Windows Update active hours and restart policy, so it doesn't reboot by surprise in the middle of a stage
 - [ ] Turn on long paths (the `LongPathsEnabled` registry setting)
+- [ ] Optional: RDP or Tailscale to check on the desktop from the laptop
 
 ## D2. Core tools
 - [ ] Git for Windows
@@ -153,35 +171,40 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [ ] Pre-pull `postgres:16`, the Playwright image and VHS
 
 ## D5. Vault clone and sync test
+Needs L5 (a work item to tick) and L6 (auto pull on the laptop).
 - [ ] Clone `AgenticQueue` onto the local drive (Obsidian isn't needed on the desktop)
 - [ ] Give the runner its own git author name so its commits stand out in history
-- [ ] Round-trip test: tick `ready` on the laptop and see it arrive on the desktop
-- [ ] Round-trip test: commit on the desktop and see it arrive on the laptop
-- [ ] Round-trip test: tick `queue_paused` in `Queue settings.md` on the laptop and confirm the runner stops, then untick it and confirm it resumes
+- [ ] Round-trip test: tick `ready` on the laptop, pull on the desktop and see it arrive. Untick it afterwards
+- [ ] Round-trip test: commit and push on the desktop and see it arrive on the laptop
 
 ## D6. Code folders
+Needs L5 (the target repo is chosen).
 - [ ] Create `C:\code\` for repos and worktrees
 - [ ] Create `C:\queue\state\` for locks, `end.json`, `result.json` and logs. It sits outside the vault and outside any repo, so it never syncs or ends up in public history (open question 3)
 - [ ] Clone the first target repo
 - [ ] Add that repo's `.claude/settings.json`: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs
 - [ ] If its gate runs on Windows instead of Docker: `npx playwright install chromium`
 
-## D7. Runner and scheduler
+## D7. Install the runner and test it by hand
+Needs L9 (the runner). It isn't scheduled yet, so nothing starts on its own during these tests.
 - [ ] Clone the runner repo, then `npm install` and build
+- [ ] Run `queue gate` by hand on the first repo
+- [ ] Run one build stage by hand and record its turns, `total_cost_usd` and how long it took
+- [ ] Secret scan test: commit a fake key on a throwaway `claude/` branch and confirm the runner refuses to push it, then delete the branch
+
+## D8. Schedule it
+- [ ] Desktop shortcuts "Pause queue" and "Resume queue" that run `queue pause` and `queue resume`
 - [ ] Task Scheduler task
 	- [ ] Runs every 5 minutes
 	- [ ] Runs as your user, only when signed in (Docker and Claude credentials need the session)
 	- [ ] Hidden window
 	- [ ] "Do not start a new instance" so runs can't overlap
-- [ ] Desktop shortcuts "Pause queue" and "Resume queue" that run `queue pause` and `queue resume`
 
-## D8. Phase 1 checks
-- [ ] Run `queue gate` by hand on the first repo
-- [ ] Run one build stage by hand and record its turns, `total_cost_usd` and how long it took
-- [ ] Reboot test: auto sign-in works, Docker starts, the scheduled task fires, and the interrupted stage counts as one attempt
+## D9. Phase 1 checks
+- [ ] Tick `ready` on the first work item and confirm the runner picks it up
 - [ ] Hard-stop test: click "Pause queue" during a build. The session and containers stop, memory frees up, `attempts` stays the same, and "Resume queue" restarts the stage
-- [ ] Secret scan test: commit a fake key on a throwaway `claude/` branch and confirm the runner refuses to push it, then delete the branch
-- [ ] Optional: RDP or Tailscale to check on the desktop from the laptop
+- [ ] Round-trip test: tick `queue_paused` in `Queue settings.md` on the laptop and confirm the runner stops, then untick it and confirm it resumes
+- [ ] Reboot test: auto sign-in works, Docker starts, the scheduled task fires, and the interrupted stage counts as one attempt
 
 ---
 
