@@ -52,6 +52,7 @@ Thumbs.db
 	- Log in to github
 	- Create new repository
 	- Repository name: AgenticQueue
+	- Rename: main-->master 
 - Adding it under GIT source control (continued)
 	- git config --global core.longpaths true
 	- git add .
