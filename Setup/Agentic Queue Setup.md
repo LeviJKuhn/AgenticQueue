@@ -1,4 +1,3 @@
-- Vault is under "C:\Users\LeviJKuhn\Documents\ImportantFilesLocal\AgenticQueue"
 - Created Vault by saying new Vault and choosing the Obsidian folder
 - Turn on community plugins
 	- Installed and enabled: 
@@ -13,7 +12,7 @@
 - File Recovery
 	- Changed History Length to 5000
 - Adding it under GIT source control
-	- Open a shell at the directory of the vault ("C:\Users\LeviJKuhn\Documents\ImportantFilesLocal\AgenticQueue")
+	- Open a shell at the directory of the vault 
 	- git init
 	- Create .gitignore
 ```
