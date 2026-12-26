@@ -249,6 +249,7 @@ Each has a recommendation, so "agreed" is enough to settle it.
 	- No I want both to be public.
 7. **Who unticks `changes_requested`?** It's human-owned, so by the ownership rule the runner can't clear it. If it stays ticked after the revise stage, the item looks like it needs revising again.
 	- *Recommendation:* one exception: the runner unticks `changes_requested` when it starts the revise stage, and changes no other human-owned property.
+	- Agreed.
 8. **What does `blocked` hold?** It's a text property, but `status: blocked` and `blocked_reason` already cover it, and nothing says what goes in it.
 	- *Recommendation:* remove `blocked` and keep the other two, so they can't disagree.
 	- Agreed.
