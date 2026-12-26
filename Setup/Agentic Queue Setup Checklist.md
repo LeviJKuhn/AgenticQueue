@@ -74,12 +74,12 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [x] Choose the first target repo for phase 1 ✅ 2026-12-26
 	- `LeviJKuhn.github.io`, the personal website
 - [x] Write the first repo note in `Repos/`, ~~using "New repo note"~~ ✅ 2026-12-26
-	- `Repos/MyWebsite.md`, written before the action existed. `test`, `lint` and `demo` stay empty until Phase 1.5 of the website plan is done
+	- `Repos/MyWebsite.md`, written before the action existed. `test`, `lint` and `demo` were filled in once Phase 1.5 of the website plan was done
 	- [x] Set `folder` to the repo's path on the desktop, under `C:/code/` (the folder D6 creates) ✅ 2026-12-26
 - [x] "New work item": uses `Templates/Work item.md`, saves to `Filed/`, asks for a title and then a repo from `Repos/` ✅ 2026-12-26
 	- The repo prompt comes from the `{{FILE:Repos|link|label:Repo}}` token in the template, so make work items with QuickAdd. The core Templates plugin would leave the token in as text
 - [x] Make a first work item ~~with it~~, leaving `ready` unticked ✅ 2026-12-26
-	- `Filed/Add a projects section to MyWebsite.md`, written directly from the template. It needs Phase 1.5 of the website plan first
+	- `Filed/Add a projects section to MyWebsite.md`, written directly from the template. Phase 1.5 of the website plan, which it needed, is done
 	- Don't use commas in work item titles: Metadata Menu splits `depends_on` at commas
 - [x] Check the L4 dropdowns on both notes: `repo`, `priority`, `depends_on`, `status` and `stage` on the work item, `kind` on the repo note ✅ 2026-12-26
 	- Checked on throwaway notes made with both actions, since deleted
@@ -112,8 +112,8 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 		- First pass on 2026-12-26: no secrets, phone numbers, home address or images. Tick after your own look
 	- [x] Then change it under Settings → General → Danger Zone → Change visibility ✅ 2026-12-26
 - [x] Make sure the target repo is public and has a GitHub Actions workflow that has run at least once. GitHub only offers a check as "required" after it has run ✅ 2026-12-26
-- [ ] On the target repo, turn on branch protection for `main` with required checks
-- [ ] On the target repo, turn on "Allow auto-merge"
+- [x] On the target repo, turn on branch protection for ~~`main`~~ `master` with required checks ✅ 2026-12-26
+- [x] On the target repo, turn on "Allow auto-merge" ✅ 2026-12-26
 	- ~~On GitHub Free, branch protection and auto-merge only work on **public** repos (see open question 5)~~
 
 ## L9. Runner: phase 1

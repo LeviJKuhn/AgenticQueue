@@ -6,10 +6,10 @@ image:
 services: []
 setup: npm ci
 build: npm run build
-test:
-lint:
+test: npm test
+lint: npm run lint
 audit: npm audit --audit-level=critical
-demo:
+demo: npm run demo
 ---
 # MyWebsite
 
@@ -25,6 +25,8 @@ A personal portfolio site, aimed at recruiters first, with playful extras that n
 - `src/pages/`: one file per route. Only `index.astro` so far, a placeholder page.
 - `src/layouts/Base.astro`: the HTML shell, page metadata, global styles and color variables.
 - `public/`: files served as they are, such as the favicon.
+- `tests/`: Playwright tests, run in Chromium against the built site.
+- `demo/`: the captioned walkthrough. Its video and screenshots go to `demo-results/`, which git ignores.
 - `dist/`, `.astro/` and `node_modules/` are generated and ignored by git.
 
 **Planned, in order**
@@ -43,7 +45,6 @@ A personal portfolio site, aimed at recruiters first, with playful extras that n
 - Don't change `deploy.yml` or `site` in `astro.config.mjs` unless the work item asks for it.
 
 **Gaps in the gate**
-- `test`, `lint` and `demo` are empty because the repo has no tooling for them yet. Until it does, the gate only proves that the site builds.
 - `audit` fails only on critical findings. At `high` it fails today on Astro's own dependencies (`svgo`, `domutils`), and npm's only fix is a breaking downgrade. Tighten it once Astro updates them.
 
 ## Demo notes

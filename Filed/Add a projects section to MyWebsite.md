@@ -56,7 +56,6 @@ Show recruiters what Levi has built. The home page gets a projects section, gene
 - The AgenticQueue sentence is a stand-in and will probably change.
 
 **For the human**
-- Before ticking `ready`: finish Phase 1.5 of the website build plan (tests, linting and the demo script), and fill in `test`, `lint` and `demo` in [[MyWebsite]]. This item builds on them.
 - Check both project sentences. They were drafted from the build plan, the PanelVision README and this vault's design doc.
 
 ## Changes requested
