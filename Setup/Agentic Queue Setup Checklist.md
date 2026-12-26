@@ -107,7 +107,9 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- [x] Decide whether your commit email can be public. Every vault commit so far carries your real address. To hide it, switch to GitHub's `noreply` address for new commits; the old commits need a history rewrite, or a fresh repo ✅ 2026-12-21
 		- I dont care if they see my email address. 
 	- [ ] Expand `README.md` (currently just a title): what the vault is, how items move through the folders, and a link to the runner repo
+		- Drafted on 2026-12-26. Read it over, and add the runner repo's link once that repo exists
 	- [ ] Look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files. Run `gitleaks` over the history too; it finds secrets, but you still need to look for personal details yourself
+		- First pass on 2026-12-26: no secrets, phone numbers, home address or images. Tick after your own look
 	- [ ] Then change it under Settings → General → Danger Zone → Change visibility
 - [ ] Make sure the target repo is public and has a GitHub Actions workflow that has run at least once. GitHub only offers a check as "required" after it has run
 - [ ] On the target repo, turn on branch protection for `main` with required checks
