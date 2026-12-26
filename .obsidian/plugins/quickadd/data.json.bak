@@ -1,5 +1,72 @@
 {
-  "choices": [],
+  "choices": [
+    {
+      "id": "c5d9b1a2-424a-42c7-947a-9d77414c713e",
+      "name": "New work item",
+      "type": "Template",
+      "command": true,
+      "templatePath": "Templates/Work item.md",
+      "fileNameFormat": {
+        "enabled": true,
+        "format": "{{VALUE:noteName|label:Work item title (no commas)}}"
+      },
+      "discoverExistingNotesBeforeCreate": false,
+      "folder": {
+        "enabled": true,
+        "folders": [
+          "Filed"
+        ],
+        "chooseWhenCreatingNote": false,
+        "createInSameFolderAsActiveFile": false,
+        "chooseFromSubfolders": false
+      },
+      "appendLink": false,
+      "copyLinkToClipboard": false,
+      "openFile": true,
+      "fileOpening": {
+        "location": "tab",
+        "direction": "vertical",
+        "mode": "default",
+        "focus": true
+      },
+      "fileExistsBehavior": {
+        "kind": "prompt"
+      }
+    },
+    {
+      "id": "46dcdfe9-4c29-46f5-a25b-943e72aaaea5",
+      "name": "New repo note",
+      "type": "Template",
+      "command": true,
+      "templatePath": "Templates/Repo note.md",
+      "fileNameFormat": {
+        "enabled": true,
+        "format": "{{VALUE:noteName|label:Repo note name}}"
+      },
+      "discoverExistingNotesBeforeCreate": false,
+      "folder": {
+        "enabled": true,
+        "folders": [
+          "Repos"
+        ],
+        "chooseWhenCreatingNote": false,
+        "createInSameFolderAsActiveFile": false,
+        "chooseFromSubfolders": false
+      },
+      "appendLink": false,
+      "copyLinkToClipboard": false,
+      "openFile": true,
+      "fileOpening": {
+        "location": "tab",
+        "direction": "vertical",
+        "mode": "default",
+        "focus": true
+      },
+      "fileExistsBehavior": {
+        "kind": "prompt"
+      }
+    }
+  ],
   "inputPrompt": "single-line",
   "persistInputPromptDrafts": true,
   "useSelectionAsCaptureValue": true,

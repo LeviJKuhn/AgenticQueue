@@ -1,5 +1,5 @@
 ---
-repo:
+repo: "{{FILE:Repos|link|label:Repo}}"
 ready: false
 priority: 3 Normal
 depends_on: []
