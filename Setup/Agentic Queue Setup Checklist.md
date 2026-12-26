@@ -9,7 +9,7 @@ Work through each bucket from top to bottom: nothing depends on a later step in 
 **Gaps found in the config (12/21/2026):**
 - ~~**Property types:** none of the queue properties have a type yet. `types.json` only lists the Tasks plugin's `TQ_*` fields.~~ Settled: every queue property now has a type.
 - ~~**Metadata Menu:** no file classes are set up, so there are no dropdowns for `priority`, `status`, `stage` or `kind`.~~ Settled: the classes are in `FileClasses/`.
-- ~~**QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.~~ Settled: "New work item" and "New repo note" are set up, but not yet tried in Obsidian (see L5).
+- ~~**QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.~~ Settled: "New work item" and "New repo note" are set up and tested.
 - **Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.
 - ~~**Folder name:** the folder and the design doc used different capitalization.~~ Settled: `For You` everywhere. The runner has to match it exactly.
 - ~~**Empty folders:** `Completed/2026/12`, `Completed/2027/1` and `Queue Report/` have no `.gitkeep`, so git doesn't track them and they won't reach the desktop. Also, `1` doesn't match the `YYYY/MM` format, which would be `01`.~~ Settled: `Queue Report/` has a `.gitkeep`, and the empty `Completed` subfolders are gone.
@@ -70,21 +70,20 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [x] Assign classes by folder query (lifecycle folders → Work item, `Repos/` → Repo) rather than a `fileClass:` property, so the runner doesn't have to handle an extra field ✅ 2026-12-22
 
 ## L5. QuickAdd and the first notes
-- [ ] "New repo note": uses `Templates/Repo note.md`, saves to `Repos/`
-	- Configured. Tick once you've run it from the command palette
+- [x] "New repo note": uses `Templates/Repo note.md`, saves to `Repos/` ✅ 2026-12-26
 - [x] Choose the first target repo for phase 1 ✅ 2026-12-26
 	- `LeviJKuhn.github.io`, the personal website
 - [x] Write the first repo note in `Repos/`, ~~using "New repo note"~~ ✅ 2026-12-26
 	- `Repos/MyWebsite.md`, written before the action existed. `test`, `lint` and `demo` stay empty until Phase 1.5 of the website plan is done
 	- [x] Set `folder` to the repo's path on the desktop, under `C:/code/` (the folder D6 creates) ✅ 2026-12-26
-- [ ] "New work item": uses `Templates/Work item.md`, saves to `Filed/`, asks for a title and then a repo from `Repos/`
-	- Configured. Tick once you've run it from the command palette
+- [x] "New work item": uses `Templates/Work item.md`, saves to `Filed/`, asks for a title and then a repo from `Repos/` ✅ 2026-12-26
 	- The repo prompt comes from the `{{FILE:Repos|link|label:Repo}}` token in the template, so make work items with QuickAdd. The core Templates plugin would leave the token in as text
 - [x] Make a first work item ~~with it~~, leaving `ready` unticked ✅ 2026-12-26
 	- `Filed/Add a projects section to MyWebsite.md`, written directly from the template. It needs Phase 1.5 of the website plan first
 	- Don't use commas in work item titles: Metadata Menu splits `depends_on` at commas
-- [ ] Check the L4 dropdowns on both notes: `repo`, `priority`, `depends_on`, `status` and `stage` on the work item, `kind` on the repo note
-- [ ] Make sure `{{title}}` and `{{date}}` rendered correctly in both notes
+- [x] Check the L4 dropdowns on both notes: `repo`, `priority`, `depends_on`, `status` and `stage` on the work item, `kind` on the repo note ✅ 2026-12-26
+	- Checked on throwaway notes made with both actions, since deleted
+- [x] Make sure `{{title}}` and `{{date}}` rendered correctly in both notes ✅ 2026-12-26
 	- QuickAdd 2.35.2's code handles both: `{{date}}` becomes `YYYY-MM-DD` and `{{title}}` becomes the file name
 
 ## L6. Obsidian Git (laptop)
