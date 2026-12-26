@@ -98,7 +98,8 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [x] Restart Obsidian, edit a note, and confirm the auto-commit still goes through ✅ 2026-12-26
 
 ## L7. Views
-- [ ] A dashboard note (Bases or Dataview): For You, Blocked, Queued with its `waiting` reason, and Active with its stage
+- [x] A dashboard note (Bases or Dataview): For You, Blocked, Queued with its `waiting` reason, and Active with its stage ✅ 2026-12-26
+	- `Dashboard.md` at the vault root, built with Bases, so you can tick `signed_off` and your other boxes right in the tables
 
 ## L8. GitHub prep (in the browser)
 - [ ] Create the runner repo ~~(it can stay private until phase 7)~~ as public from the start (open question 6)
@@ -124,6 +125,8 @@ D7 installs this on the desktop, so it has to be finished first.
 	- [ ] Run `gitleaks` before every vault or branch push. If it finds something, or isn't installed, stop the push and report it without printing the secret
 	- [ ] Unit test: a planted fake secret stops the push
 - [ ] Vault sync: pull, read the notes, write only runner-owned properties, move items between folders, commit and push
+	- [ ] When the desktop merges, the laptop's version wins (in git, `theirs` for a merge; the laptop's own setting is `ours`)
+	- [ ] Unit test: a human change and a runner change to the same lines keeps the human's
 - [ ] `queue gate`: takes the heavy-job lock, starts the services, runs the repo note's commands and prints the counts
 - [ ] Stage prompts (open question 6)
 	- [ ] Write `prompts/shared/public-output.md` in the runner repo: everything written to the vault, commits or PRs is public, so summarize logs and never include secrets, personal details or full local paths
