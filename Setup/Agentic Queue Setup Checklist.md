@@ -10,7 +10,7 @@ Work through each bucket from top to bottom: nothing depends on a later step in 
 - ~~**Property types:** none of the queue properties have a type yet. `types.json` only lists the Tasks plugin's `TQ_*` fields.~~ Settled: every queue property now has a type.
 - ~~**Metadata Menu:** no file classes are set up, so there are no dropdowns for `priority`, `status`, `stage` or `kind`.~~ Settled: the classes are in `FileClasses/`.
 - ~~**QuickAdd:** no actions exist (`choices: []`), so there's no one-click way to make a new work item.~~ Settled: "New work item" and "New repo note" are set up and tested.
-- **Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.
+- ~~**Obsidian Git:** the auto pull interval is 0, and syncing only runs after a file is edited. With no edits on the laptop, the runner's changes won't show up there.~~ Settled: it pulls every 5 minutes.
 - ~~**Folder name:** the folder and the design doc used different capitalization.~~ Settled: `For You` everywhere. The runner has to match it exactly.
 - ~~**Empty folders:** `Completed/2026/12`, `Completed/2027/1` and `Queue Report/` have no `.gitkeep`, so git doesn't track them and they won't reach the desktop. Also, `1` doesn't match the `YYYY/MM` format, which would be `01`.~~ Settled: `Queue Report/` has a `.gitkeep`, and the empty `Completed` subfolders are gone.
 - ~~**Git branches:** there's a leftover local `main` branch next to `master`, and only `origin/master` is on the remote.~~ Settled: `master` is the only branch.
@@ -91,8 +91,10 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [x] Add a pre-commit hook (`.git/hooks/pre-commit`) that blocks any commit containing a secret, or any commit at all if `gitleaks` is missing ✅ 2026-12-21
 	- Git doesn't sync hooks, so a fresh clone on another laptop needs it again
 - [x] Add `.gitleaks.toml`, which skips only the bundled plugin code (`main.js`) because it causes false alarms ✅ 2026-12-21
-- [ ] Set the auto pull interval to about 5 minutes so the runner's updates arrive without editing anything
-- [ ] Check the conflict setting against the "human's version wins" rule (the runner enforces that rule on its side)
+- [x] Set the auto pull interval to about 5 minutes so the runner's updates arrive without editing anything ✅ 2026-12-26
+- [x] Check the conflict setting against the "human's version wins" rule (the runner enforces that rule on its side) ✅ 2026-12-26
+	- "Merge strategy on conflicts" was "None", which leaves conflict markers in the note and stops syncing until you fix it. Now "Our changes", so the laptop's version wins
+	- Side effect: if you and the runner change neighbouring lines at the same time (such as `dropped` and `status`, or `paused` and `attempts`), the runner's change is lost too. Grouping the human and runner properties in the template, with `created` between them, avoids this. Not done yet
 - [ ] Restart Obsidian, edit a note, and confirm the auto-commit still goes through
 
 ## L7. Views
