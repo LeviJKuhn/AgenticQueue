@@ -111,7 +111,7 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- [ ] Look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files. Run `gitleaks` over the history too; it finds secrets, but you still need to look for personal details yourself
 		- First pass on 2026-12-26: no secrets, phone numbers, home address or images. Tick after your own look
 	- [x] Then change it under Settings → General → Danger Zone → Change visibility ✅ 2026-12-26
-- [ ] Make sure the target repo is public and has a GitHub Actions workflow that has run at least once. GitHub only offers a check as "required" after it has run
+- [x] Make sure the target repo is public and has a GitHub Actions workflow that has run at least once. GitHub only offers a check as "required" after it has run ✅ 2026-12-26
 - [ ] On the target repo, turn on branch protection for `main` with required checks
 - [ ] On the target repo, turn on "Allow auto-merge"
 	- ~~On GitHub Free, branch protection and auto-merge only work on **public** repos (see open question 5)~~
