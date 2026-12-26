@@ -94,8 +94,8 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 - [x] Set the auto pull interval to about 5 minutes so the runner's updates arrive without editing anything ✅ 2026-12-26
 - [x] Check the conflict setting against the "human's version wins" rule (the runner enforces that rule on its side) ✅ 2026-12-26
 	- "Merge strategy on conflicts" was "None", which leaves conflict markers in the note and stops syncing until you fix it. Now "Our changes", so the laptop's version wins
-	- Side effect: if you and the runner change neighbouring lines at the same time (such as `dropped` and `status`, or `paused` and `attempts`), the runner's change is lost too. Grouping the human and runner properties in the template, with `created` between them, avoids this. Not done yet
-- [ ] Restart Obsidian, edit a note, and confirm the auto-commit still goes through
+	- Side effect: if you and the runner change neighbouring lines at the same time (such as `dropped` and `status`, or `paused` and `attempts`), the runner's change is lost too. Grouping the human and runner properties in the template, with `created` between them, avoids this. Done on 2026-12-26, so keep that order
+- [x] Restart Obsidian, edit a note, and confirm the auto-commit still goes through ✅ 2026-12-26
 
 ## L7. Views
 - [ ] A dashboard note (Bases or Dataview): For You, Blocked, Queued with its `waiting` reason, and Active with its stage

@@ -6,15 +6,15 @@ depends_on: []
 signed_off: false
 changes_requested: false
 dropped: false
+paused: false
+created: "2026-12-26"
 status: filed
 stage:
 waiting:
 blocked_reason:
-paused: false
 attempts: 0
 branch:
 pr:
-created: "2026-12-26"
 ---
 # Add a projects section to MyWebsite
 
