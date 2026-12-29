@@ -5,6 +5,8 @@ You can tick your own boxes here, such as `signed_off`. Leave the runner's prope
 ## For You
 Ready for your review. Open the item, then tick `signed_off`, `changes_requested` or `dropped`.
 
+> **In the first version (MVP):** `signed_off` and `changes_requested` don't do anything yet. To approve an item, merge its PR on GitHub. To close it without merging, tick `dropped`.
+
 ```base
 filters:
   and:

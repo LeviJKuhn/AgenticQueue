@@ -1,6 +1,6 @@
 The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] and [[Agentic Queue Setup]].
 
-**Changed on 2026-12-29:** the desktop is now the only device that works on the queue. You write work items, build the runner, run the agents and review there. The goal is a small version that works from start to finish; everything else is under [[#Later]].
+The desktop is now the only device that works on the queue. You write work items, build the runner, run the agents and review there. The goal is a small version that works from start to finish; everything else is under [[#Later]].
 
 Work from top to bottom: nothing depends on a later step.
 
@@ -207,11 +207,14 @@ Each has a recommendation, so "agreed" is enough to settle it.
 	- *Recommendation:* remove `blocked` and keep the other two, so they can't disagree.
 	- Agreed.
 9. **Who commits the vault, now that there's one device?** The old plan had the runner pull, commit and push.
-	- *Recommendation (the plan assumes this):* leave it to Obsidian Git, which already works and scans for secrets. The runner then needs no git code for the vault. The catch is that the vault is only backed up while Obsidian is open.
+	- *Recommendation:* leave it to Obsidian Git, which already works and scans for secrets. The runner then needs no git code for the vault. The catch is that the vault is only backed up while Obsidian is open.
+	- Agreed.
 10. **Is the `queue_paused` checkbox enough for the MVP?** It takes effect on the runner's next run, so up to 5 minutes later.
-	- *Recommendation (the plan assumes this):* yes. The instant "Pause queue" shortcut comes in phase 5, with the flag file the watchdog also needs.
+	- *Recommendation:* yes. The instant "Pause queue" shortcut comes in phase 5, with the flag file the watchdog also needs.
+	- Agreed.
 11. **Is merging by hand on GitHub fine for the MVP?** `signed_off` and `changes_requested` do nothing until phases 2 and 3.
-	- *Recommendation (the plan assumes this):* yes. It leaves out the merge lane, the lock and rebasing. If a PR needs changes, fix the branch yourself, or drop the item and file a new one.
+	- *Recommendation:* yes. It leaves out the merge lane, the lock and rebasing. If a PR needs changes, fix the branch yourself, or drop the item and file a new one.
+	- Agreed.
 
 ---
 

@@ -1,7 +1,7 @@
 
 A summary of the structures, decisions and reasoning behind a small-scale, single-threaded agentic work queue: one always-on machine takes work items from design to a reviewable packet, unattended, and a human signs off before anything merges.
 
-> **Changed on 2026-12-29:** the desktop is the only device that works on the queue, and a smaller first version (the MVP) comes before everything else. This document describes the full design; [[#Phased rollout]] says what comes when.
+ The desktop is the only device that works on the queue, and a smaller first version (the MVP) comes before everything else. This document describes the full design; [[#Phased rollout]] says what comes when.
 
 # Goals and constraints
 
@@ -277,24 +277,24 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 # Key decisions at a glance
 
-| Decision | Chosen | Reasoning |
-|---|---|---|
-| Where it runs | Windows on an always-on desktop; Linux via Docker from phase 6 | The tooling already works there; Docker still gives Linux experience |
-| Devices | The desktop only; a second device in phase 8 | No syncing, so no merge conflicts, and a sooner MVP |
-| First version | Build and gate only, merged by hand on GitHub | Proves the whole path from start to finish before adding stages |
-| Concurrency | One pipeline lane, a merge lane, one heavy-job lock | 16 GB can't take two builds; merges shouldn't wait behind builds |
-| Work tracking | Obsidian notes moving between folders, backed up with git | Already-used tooling; property ownership split so the human and the runner don't collide |
-| Language support | Per-repo notes, nothing language-specific in the runner | New project = new note, no code change |
-| Scheduling | A pure, tested function in code | A model dispatcher becomes costly through sheer run count |
-| Models | Sonnet writes, Haiku reads, no Opus | Cost; Haiku is weak at fixing |
-| Billing | Subscription plan only; batch mode rejected | Money is tight; batch doesn't fit multi-turn work |
-| Verification | Token-free gates over model judges | Free and deterministic |
-| Demo | Playwright test written in the build stage, recorded by the runner | A separate agent walkthrough was one of the pricier stages |
-| Break it | A fixed checklist, each finding a failing test | The full version was the costliest stage per session; tests prove findings |
-| Design approval | None; sign-off at the end only | Lets the queue progress unattended |
-| Dependencies | Wait for merge, don't stack branches | Avoids rebase and re-gate churn |
-| Self-monitoring | A rule-based watchdog; a model checkup only on demand | Scheduled model checkups would far exceed the daily usage |
-| Safety line | Human sign-off, PRs, branch protection, no push from sessions | Nothing reaches `main` unreviewed |
+| Decision         | Chosen                                                             | Reasoning                                                                                |
+| ---------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Where it runs    | Windows on an always-on desktop; Linux via Docker from phase 6     | The tooling already works there; Docker still gives Linux experience                     |
+| Devices          | The desktop only; a second device in phase 8                       | No syncing, so no merge conflicts, and a sooner MVP                                      |
+| First version    | Build and gate only, merged by hand on GitHub                      | Proves the whole path from start to finish before adding stages                          |
+| Concurrency      | One pipeline lane, a merge lane, one heavy-job lock                | 16 GB can't take two builds; merges shouldn't wait behind builds                         |
+| Work tracking    | Obsidian notes moving between folders, backed up with git          | Already-used tooling; property ownership split so the human and the runner don't collide |
+| Language support | Per-repo notes, nothing language-specific in the runner            | New project = new note, no code change                                                   |
+| Scheduling       | A pure, tested function in code                                    | A model dispatcher becomes costly through sheer run count                                |
+| Models           | Sonnet writes, Haiku reads, no Opus                                | Cost; Haiku is weak at fixing                                                            |
+| Billing          | Subscription plan only; batch mode rejected                        | Money is tight; batch doesn't fit multi-turn work                                        |
+| Verification     | Token-free gates over model judges                                 | Free and deterministic                                                                   |
+| Demo             | Playwright test written in the build stage, recorded by the runner | A separate agent walkthrough was one of the pricier stages                               |
+| Break it         | A fixed checklist, each finding a failing test                     | The full version was the costliest stage per session; tests prove findings               |
+| Design approval  | None; sign-off at the end only                                     | Lets the queue progress unattended                                                       |
+| Dependencies     | Wait for merge, don't stack branches                               | Avoids rebase and re-gate churn                                                          |
+| Self-monitoring  | A rule-based watchdog; a model checkup only on demand              | Scheduled model checkups would far exceed the daily usage                                |
+| Safety line      | Human sign-off, PRs, branch protection, no push from sessions      | Nothing reaches `main` unreviewed                                                        |
 
 # Phased rollout
 
