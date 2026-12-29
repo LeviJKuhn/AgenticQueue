@@ -1,8 +1,8 @@
 [
-  "obsidian-git",
   "dataview",
+  "obsidian-git",
   "metadata-menu",
-  "obsidian-plugin-update-tracker",
+  "quickadd",
   "obsidian-tasks-plugin",
-  "quickadd"
+  "obsidian-plugin-update-tracker"
 ]
