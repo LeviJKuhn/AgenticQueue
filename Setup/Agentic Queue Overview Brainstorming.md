@@ -1,6 +1,8 @@
 
 A summary of the structures, decisions and reasoning behind a small-scale, single-threaded agentic work queue: one always-on machine takes work items from design to a reviewable packet, unattended, and a human signs off before anything merges.
 
+> **Changed on 2026-12-29:** the desktop is the only device that works on the queue, and a smaller first version (the MVP) comes before everything else. This document describes the full design; [[#Phased rollout]] says what comes when.
+
 # Goals and constraints
 
 **Goals**
@@ -10,7 +12,7 @@ A summary of the structures, decisions and reasoning behind a small-scale, singl
 - Double as a portfolio project: a public repo that shows agentic software development, with real measured results to talk about in interviews.
 
 **Constraints**
-- **Hardware:** a modest, always-on 16 GB desktop running Windows. A separate laptop is kept free for day-to-day work and reviewing.
+- **Hardware:** a modest, always-on 16 GB desktop running Windows. It's the only device that works on the queue: writing work items, running the agents and reviewing all happen there.
 - **Budget:** the entry-level paid Claude plan, with no API account. Usage limits reset every few hours, there's a weekly cap, and personal use of Claude shares that cap.
 - **Effort:** the operator wants to delegate, not babysit. There's no approval step in the middle of the pipeline.
 
@@ -31,11 +33,11 @@ A summary of the structures, decisions and reasoning behind a small-scale, singl
 ## 1. Machine and environment
 
 - **The always-on desktop runs everything, on Windows:** Node/TypeScript, Git for Windows and Claude Code. Task Scheduler starts the runner every 5 minutes, and worktrees live on the local drive.
-- **Linux work runs in Docker Desktop (WSL2 backend).** A repo that names a Docker image runs its gate in a container. Without an image, its commands run directly on Windows.
+- **Linux work runs in Docker Desktop (WSL2 backend), from phase 6.** The first project runs directly on Windows, so the MVP doesn't need Docker. A repo that names a Docker image runs its gate in a container. Without an image, its commands run directly on Windows.
   - The worktree is mounted into the container, and build output goes to a named volume, because building straight onto a mounted Windows folder is slow.
   - WSL memory is capped (for example 8 GB in `.wslconfig`) so a container build can't starve Windows.
 - **Why Windows rather than a runner inside WSL:** the queue stays where Claude Code and the tooling already work, and containers still give real Linux and Docker experience.
-- **Why the laptop never runs stages:** it stays free for personal work and class.
+- **Why only one device:** syncing the vault between two devices means merging, conflict rules and timing problems that are hard to reproduce. None of that is needed to prove the queue works, so a second device waits until phase 8. Until then, remote access to the desktop covers being away from it.
 - **A slow machine makes stages longer, not more expensive.** Waiting on a build costs no tokens; it just means fewer items per night.
 
 ## 2. Work item lifecycle (folders)
@@ -54,8 +56,8 @@ A summary of the structures, decisions and reasoning behind a small-scale, singl
 
 **Paused and blocked are different.** `paused` is set only by the human and means "don't work on this right now". `status: blocked` with `blocked_reason` is set by the runner, watchdog or checkup and means the item hit a problem and needs the human; the item moves to `For You`.
 
-**Vault sync through git** (Obsidian Git plugin on the laptop; the runner does its own pull, commit and push on the desktop, so Obsidian doesn't need to be open there).
-- **Why conflicts are rare:** ownership of properties is split. The runner writes only `status`, `stage`, `waiting`, `blocked_reason`, `attempts`, `branch` and `pr`; the human writes only `repo`, `depends_on`, `ready`, `signed_off`, `changes_requested`, `dropped`, `paused` and `priority`. If a conflict does happen, the human's version wins and the runner reports it.
+**One vault, on the desktop.** The runner edits the notes as plain files and never runs git in the vault. Obsidian Git is the only thing that commits it, and GitHub is a backup, so there's nothing to merge. The queue runs with Obsidian closed; only the backup waits until it's open.
+- **Why you and the runner don't collide:** ownership of properties is split. The runner writes only `status`, `stage`, `waiting`, `blocked_reason`, `attempts`, `branch` and `pr`; the human writes only `repo`, `depends_on`, `ready`, `signed_off`, `changes_requested`, `dropped`, `paused` and `priority`. The runner also skips a note that changed in the last 30 seconds, and re-reads a note right before writing it.
 - Videos are recorded small (WebM, 720p, a few MB). If the repo grows past about 1 GB, old videos move to Git LFS or get pruned.
 
 ### Property reference
@@ -124,7 +126,7 @@ Only the owner changes a property. The template sets the starting values.
 
 ## 4. The runner
 
-One TypeScript program, started every 5 minutes. Each run:
+One TypeScript program, started every 5 minutes. In the MVP it has one lane, one stage (build) and no watchdog. In the full design, each run:
 1. Runs the watchdog's checks if 30 minutes have passed.
 2. For each idle lane, picks the next item: the pipeline by priority and dependencies, the merge lane by sign-off order.
 3. Starts the item's next stage: `claude -p` with the stage's prompt file, `--model` and `--max-turns`, in the item's worktree. A small wrapper writes `end.json` when the session exits.
@@ -163,7 +165,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 - **Permissions:** each repo's `.claude/settings.json` allows edits, `queue gate` and local git, and denies `git push`, `gh` and network installs. There's no `--dangerously-skip-permissions`.
 - **Limits per item:** 3 attempts per stage, 2 fix rounds, `--max-turns` per stage, and a time limit per stage. Past any limit the item goes to `For You` as blocked, with the reason.
 - **Public output:** the vault and all repos are public. The runner adds one shared rule file (`prompts/shared/public-output.md` in the runner repo) to every stage and checkup prompt: summarize logs, and never include secrets, personal details or full local paths. The vault's `CLAUDE.md` has the same rule for sessions opened in the vault.
-- **Secret scan:** the runner runs `gitleaks` before every vault or branch push, and stops the push if it finds something. Models can miss instructions, so this is the real safeguard for secrets.
+- **Secret scan:** the runner runs `gitleaks` before every branch push, and stops the push if it finds something. The vault's pre-commit hook does the same for vault commits. Models can miss instructions, so this is the real safeguard for secrets.
 - **Why:** nothing can loop all night, and nothing can reach `main` without human sign-off and green CI.
 
 # Priority and dependencies
@@ -251,7 +253,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 1. **A blocked item never stops the queue.** It goes to `For You` with its reason, and the pipeline moves on.
 2. **Usage limits are normal.** "Usage limit reached" doesn't count as an attempt. The runner notes when the limit resets and resumes after it.
 3. ~~**A daily budget.** The runner adds up each session's `total_cost_usd` and stops starting stages past a configurable daily limit, so the queue can't use up a week's allowance in two nights and personal use keeps some headroom. `active_hours` can restrict the queue to nights and class times.~~
-   **A pause switch.** No usage budget and no set hours: the queue runs whenever it isn't paused. "Pause queue" and "Resume queue" shortcuts on the desktop, or the `queue_paused` checkbox in `Queue settings.md` from the laptop, turn it off and on. Pausing is a hard stop: the running session and its containers stop right away, it doesn't count as an attempt, and the stage restarts on resume.
+   **A pause switch.** No usage budget and no set hours: the queue runs whenever it isn't paused. The `queue_paused` checkbox in `Queue settings.md` turns it off and on, and takes effect on the runner's next run. "Pause queue" and "Resume queue" shortcuts that work right away come in phase 5. Pausing is a hard stop: the running session and its containers are stopped, it doesn't count as an attempt, and the stage restarts on resume.
 4. **It survives a reboot.** The desktop never sleeps and signs in automatically, Docker starts at sign-in, and an interrupted stage counts as one attempt and starts again.
 5. **A morning report** (in `Queue Report/`, no tokens): what reached `For You` or merged, what's blocked and why, what's waiting and on what, the usage spent, and links to any new checkup notes.
 6. **The watchdog** (every 30 minutes, rules in code, no tokens). Each rule fixes the problem, blocks just the affected item, or, for machine-wide problems, pauses the queue:
@@ -260,7 +262,6 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
    - a lock held by a process that's gone → release it;
    - a broken worktree git state → block the item, with the reason;
    - Docker not answering, or low disk → pause the whole queue with the flag file in the runner's state folder, and report it. It never writes `queue_paused`, which the runner only reads;
-   - a vault pull conflict → keep the human's version and report it;
    - nothing moved in 3 hours with work queued ~~and budget left~~ → start a checkup.
 7. **The checkup** (Sonnet, on demand only, at most 4 a day). It reads the logs and the stuck items, then re-queues them or blocks them with a `blocked_reason`, or files an Urgent Fix item against the runner's own repo. It never sets `paused`, and it never edits the running runner: fixes go through the queue and need sign-off. Each checkup writes one short note, `Checkups/YYYY-MM-DD HHmm.md`, with the trigger, findings and actions. The runner deletes notes older than 30 days; they stay in git history.
 
@@ -278,9 +279,11 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 | Decision | Chosen | Reasoning |
 |---|---|---|
-| Where it runs | Windows on an always-on desktop; Linux via Docker | Keeps the laptop free; Docker still gives Linux experience |
+| Where it runs | Windows on an always-on desktop; Linux via Docker from phase 6 | The tooling already works there; Docker still gives Linux experience |
+| Devices | The desktop only; a second device in phase 8 | No syncing, so no merge conflicts, and a sooner MVP |
+| First version | Build and gate only, merged by hand on GitHub | Proves the whole path from start to finish before adding stages |
 | Concurrency | One pipeline lane, a merge lane, one heavy-job lock | 16 GB can't take two builds; merges shouldn't wait behind builds |
-| Work tracking | Obsidian notes moving between folders, synced with git | Already-used tooling; property ownership split to avoid conflicts |
+| Work tracking | Obsidian notes moving between folders, backed up with git | Already-used tooling; property ownership split so the human and the runner don't collide |
 | Language support | Per-repo notes, nothing language-specific in the runner | New project = new note, no code change |
 | Scheduling | A pure, tested function in code | A model dispatcher becomes costly through sheer run count |
 | Models | Sonnet writes, Haiku reads, no Opus | Cost; Haiku is weak at fixing |
@@ -295,13 +298,16 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 # Phased rollout
 
-1. **The desktop, the runner and the build stage:** environment setup, one repo note and `queue gate`, folders and the template, the picking function with its tests, usage-limit handling ~~and the daily budget~~ and the pause switch, then **measure a real build session**.
-2. **Design, review, fix and `For You`:** the design and design-review stages, code review plus fix (2-round limit), Haiku packet text, a draft PR, and the morning report.
-3. **Sign-off and the merge lane:** sign-off, changes requested and dropped; rebase with a session only on conflict; auto-merge behind CI; dependents unblock on merge.
+The steps are in [[Agentic Queue Setup Checklist]].
+
+1. **The MVP, on the desktop only:** environment setup, one repo note and `queue gate`, the picking function with its tests, the build stage, usage-limit handling and the `queue_paused` checkbox. A finished item gets a draft PR and lands in `For You`; the human merges it on GitHub or ticks `dropped`. **Measure a real build session.**
+2. **Design, review and fix:** the design and design-review stages, code review plus fix (2-round limit), changes requested, Haiku packet text, and the morning report.
+3. **Sign-off and the merge lane:** `signed_off` starts the merge; the heavy-job lock; rebase with a session only on conflict; auto-merge behind CI; dependents unblock on merge.
 4. **The demo and the packet:** the Playwright or terminal demo written in build, recorded by the runner, and summarized by Haiku without images.
-5. **The watchdog and the checkup:** the rules (each unit-tested), blocking stuck items, pausing the queue, and an on-demand checkup capped per day, with its notes and their 30-day cleanup.
-6. **Cheap validation, mini break it, and a second language:** lint and audit in the gate, the break-it checklist, and a second repo of a different language and kind with no runner changes.
-7. **The portfolio:** the repo goes public with CI and a diagram, the queue builds its own later phases, and the design decisions page and a month of measured results are published.
+5. **The watchdog and the checkup:** the rules (each unit-tested), blocking stuck items, pausing the queue, the pause shortcuts, and an on-demand checkup capped per day, with its notes and their 30-day cleanup.
+6. **Docker, cheap validation, mini break it, and a second language:** images and services in the gate, audit and stricter checks, the break-it checklist, and a second repo of a different language and kind with no runner changes.
+7. **The portfolio:** the queue has built its own later phases, and the design decisions page and a month of measured results are published.
+8. **A second device, if it's still wanted:** the runner takes over committing the vault and syncs it through git, the human's version wins a conflict, and the watchdog reports conflicts.
 
 # Reference: cheap checks by language (all free)
 

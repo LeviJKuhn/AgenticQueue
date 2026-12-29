@@ -4,7 +4,7 @@ A work queue for coding agents. Each task is a Markdown note that moves from des
 
 This repo is the queue's **vault**: an [Obsidian](https://obsidian.md) folder that holds the work items, the notes about each project, and the design. The program that runs the queue will live in its own repo.
 
-> **Status: in progress.** The vault is set up and the design is written. The runner isn't built yet, so nothing described under "How it works" runs on its own today. Progress is tracked in the [setup checklist](Setup/Agentic%20Queue%20Setup%20Checklist.md).
+> **Status: in progress.** The vault is set up and the design is written. The runner isn't built yet, so nothing described under "How it works" runs on its own today. The first version will only build and test an item and open its pull request; the other stages come after it. Progress is tracked in the [setup checklist](Setup/Agentic%20Queue%20Setup%20Checklist.md).
 
 ## How it works
 
@@ -28,8 +28,8 @@ An item that gets stuck goes to `For You` with the reason, and the queue moves o
 
 ## Design choices
 
-- **Notes are the interface.** Work is tracked in plain Markdown, synced with git between a laptop, where a person reviews, and an always-on desktop, where the agents run.
-- **Every property has one owner.** The person and the runner each change only their own properties. If both change the same lines, the person's version wins.
+- **Notes are the interface.** Work is tracked in plain Markdown on one always-on desktop, where the agents run and a person reviews. Git keeps the history and a backup.
+- **Every property has one owner.** The person and the runner each change only their own properties, so they don't overwrite each other.
 - **Not tied to a language.** A note for each project says how to build, test and demo it, so adding a project needs no change to the runner.
 - **Agents can't push.** Only the runner pushes, only to its own branches, and only after a secret scan.
 - **Limits on everything.** Attempts, turns and time are capped, so nothing can loop all night.

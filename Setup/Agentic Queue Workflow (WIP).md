@@ -1,3 +1,5 @@
+> **In the first version (MVP):** everything happens on the desktop, and items are only built and tested. At step 5, review the draft PR and merge it on GitHub, or tick `dropped`. `signed_off` and `changes_requested` don't do anything yet.
+
 ## 1. Set up the project once
 - Clone its code to the desktop.
 - Add a note in `Repos/` with its folder and its build and test commands.

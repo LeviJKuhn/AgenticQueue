@@ -1,10 +1,222 @@
-The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] and [[Agentic Queue Setup]]. Split into what can be done on the laptop and what needs the desktop.
+The setup steps still to do, based on [[Agentic Queue Overview Brainstorming]] and [[Agentic Queue Setup]].
 
-Work through each bucket from top to bottom: nothing depends on a later step in the same bucket. If a section needs something from the other bucket first, it says so at the top.
+**Changed on 2026-12-29:** the desktop is now the only device that works on the queue. You write work items, build the runner, run the agents and review there. The goal is a small version that works from start to finish; everything else is under [[#Later]].
 
-## Where things stand
+Work from top to bottom: nothing depends on a later step.
 
-**Done:** the vault and its lifecycle folders exist. Six community plugins are installed. Git is set up with `.gitignore`, `.gitattributes`, a GitHub remote and Obsidian Git auto-commit. The core Templates plugin points at `Templates/`, which holds a work item template and a repo note template.
+## What the first version (MVP) does
+1. You tick `ready` on a work item in `Filed`.
+2. The runner moves it to `Queued`, then picks the next item by priority and dependencies.
+3. One Claude session builds it on its own branch, with tests.
+4. The runner runs the gate itself, from a clean checkout.
+5. **Green:** the runner pushes the branch, opens a draft PR and moves the item to `For You`. **Red, or out of attempts:** the item goes to `For You` as blocked, with the reason.
+6. You review the PR and merge it on GitHub. The runner sees the merge and moves the item to `Completed`. To close an item without merging, tick `dropped`.
+
+**Left out for now:** the design, review, fix and break-it stages, `signed_off` and `changes_requested`, automatic merging, demo videos, Docker, the watchdog, the morning report, and using a second device.
+
+## What keeps conflicts away
+- **One copy of the vault is in use.** Nothing is merged between devices, so GitHub is only a backup.
+- **Only Obsidian Git commits the vault.** The runner edits the notes as plain files and never runs git in the vault, so the two can't collide.
+- **You and the runner own different properties**, as listed in the design doc's property reference.
+- **The runner stays out of your way:** it skips a note that changed in the last 30 seconds, re-reads a note right before writing, and changes only its own properties.
+
+---
+
+# MVP
+
+## 1. Desktop tools
+- [ ] Git for Windows
+	- [ ] Set name and email
+	- [ ] `git config --global core.longpaths true`
+- [ ] Turn on long paths in Windows (the `LongPathsEnabled` registry setting)
+- [ ] GitHub CLI, then `gh auth login`
+- [ ] Node 24 LTS (the website's CI uses 24)
+- [ ] `gitleaks` (`winget install Gitleaks.Gitleaks`), then check that `gitleaks version` works in a new terminal
+- [ ] Obsidian
+- [ ] Claude Code, signed in with the subscription plan
+	- [ ] **Make sure `ANTHROPIC_API_KEY` is not set anywhere.** If it is, sessions bill the API instead of the plan
+	- [ ] Test a headless run: `claude -p "hello" --model haiku --output-format json`, and check that `total_cost_usd` comes back
+
+## 2. Move the vault to the desktop
+- [ ] On the laptop, let Obsidian Git finish its last push, then check that the newest commit is on GitHub
+- [ ] On the laptop, close the vault and remove it from Obsidian's vault list, so it can't commit or push again. Keep the folder until the end of this step
+- [ ] On the desktop, clone `AgenticQueue` to the local drive, outside OneDrive or any other synced folder
+- [ ] Copy `.git/hooks/pre-commit` over from the laptop's folder. Git doesn't sync hooks, and this one blocks commits that contain a secret
+- [ ] Open the vault in Obsidian and turn on community plugins when it asks
+- [ ] Check that the dashboard, the dropdowns, and "New work item" and "New repo note" still work. Delete the test notes afterwards
+- [ ] Edit a note and confirm the auto-commit reaches GitHub
+- [ ] Confirm the hook works: in a shell, try to commit a throwaway note with a fake key in it, see that it's blocked, then delete the note. Do this with Obsidian closed
+- [ ] Set Obsidian to open at sign-in, since the vault is only backed up while it's open
+- [ ] Delete the laptop's copy of the vault
+
+## 3. Code folders and the first project
+- [ ] Create `C:\code\` for repos and worktrees
+- [ ] Create `C:\queue\state\` for locks, `end.json`, `result.json` and logs. It sits outside the vault and outside any repo, so it never ends up in public history
+- [ ] Clone `LeviJKuhn.github.io` into `C:\code\`
+- [ ] Run `npm ci`, `npx playwright install chromium`, then the repo note's build, lint and test commands by hand. All of them should pass before an agent touches the project
+- [ ] Add that repo's `.claude/settings.json` through a PR: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs
+
+## 4. GitHub
+- [ ] Look through the vault's git history for anything you wouldn't publish. The repo is already public, so do this soon
+	- First pass on 2026-12-26: no secrets, phone numbers, home address or images. Tick after your own look
+- [ ] Create the runner repo as public, and clone it into `C:\code\`
+- [ ] Read over `README.md` and add the runner repo's link
+
+## 5. Runner: picking work
+None of this starts a Claude session, so it costs nothing to test.
+- [ ] Scaffold the TypeScript project and its CI
+- [ ] Config settings for the vault folder and the state folder
+- [ ] Read notes, and write only runner-owned properties
+	- [ ] Skip a note that changed in the last 30 seconds, and re-read a note right before writing it
+	- [ ] Unit tests: human-owned properties and the note's text never change, and a note you just edited is skipped
+- [ ] Move items between folders to match `status`, creating `Completed/YYYY/MM` when needed
+- [ ] Write the picking function and its unit tests (a pure function)
+	- [ ] Priority order, inherited priority, then oldest first
+	- [ ] Waiting on dependencies, missing links and cycles
+	- [ ] `dropped` (dependents go to blocked, "dependency dropped") and `paused` (skipped)
+- [ ] Add a dry-run option that prints what would happen without changing anything, and try it on the real vault
+
+## 6. Runner: building an item
+- [ ] `queue gate`: runs the repo note's `setup`, `build`, `lint` and `test` commands on Windows and prints the counts
+- [ ] Create a worktree and a `claude/<item>` branch for each item, and remove the worktree when the item is completed
+- [ ] Prompts
+	- [ ] `prompts/shared/public-output.md`: everything written to the vault, commits or PRs is public, so summarize logs and never include secrets, personal details or full local paths
+	- [ ] The build prompt
+	- [ ] The runner adds the shared file to every prompt, with a unit test that no prompt goes out without it
+- [ ] Stage launcher: starts `claude -p` in the worktree, writes `end.json` when it exits, then reads `result.json`
+	- [ ] Turn and time limits, and 3 attempts before the item is blocked
+	- [ ] "Usage limit reached" doesn't count as an attempt, and the stage resumes after the limit resets
+	- [ ] A stage interrupted by a reboot counts as one attempt and starts again
+- [ ] Pausing: when `queue_paused` is ticked, the next run ends the session and starts nothing new
+	- [ ] Unit tests: a paused queue starts nothing, and a stage stopped by pausing isn't an attempt
+
+## 7. Runner: finishing an item
+- [ ] Run the gate from a clean checkout. If it's red, block the item with the reason
+- [ ] Secret scan: run `gitleaks` before every branch push. If it finds something, or isn't installed, stop the push and report it without printing the secret
+	- [ ] Unit test: a planted fake secret stops the push
+- [ ] Push the branch (only `claude/` branches), open a draft PR, set `branch` and `pr`, and move the item to `For You`
+- [ ] When the PR has been merged on GitHub, set `status: merged` and move the item to `Completed`
+- [ ] When `dropped` is ticked, close the PR, set `status: dropped` and move the item to `Completed`
+
+## 8. Try it by hand
+Nothing is scheduled yet, so nothing starts on its own.
+- [ ] Run `queue gate` on the website
+- [ ] Secret scan test: commit a fake key on a throwaway `claude/` branch and confirm the runner refuses to push it, then delete the branch
+- [ ] Tick `ready` on `Add a projects section to MyWebsite`, then start the runner by hand until the item reaches `For You`
+	- [ ] Record the build's turns, `total_cost_usd` and how long it took
+- [ ] Merge the PR and confirm the item moves to `Completed`
+
+## 9. Run it on a schedule
+- [ ] Power settings: never sleep, hibernate off
+- [ ] Windows Update active hours and restart policy, so it doesn't reboot by surprise in the middle of a stage
+- [ ] Automatic sign-in (Sysinternals Autologon)
+- [ ] Task Scheduler task
+	- [ ] Runs every 5 minutes
+	- [ ] Runs as your user, only when signed in (Claude's credentials need the session)
+	- [ ] Hidden window
+	- [ ] "Do not start a new instance" so runs can't overlap
+
+## 10. MVP checks
+- [ ] Tick `ready` on a second work item and confirm it reaches `For You` without any help
+- [ ] Edit a note's text while the runner is working on it. Your edit and the runner's properties should both survive
+- [ ] Tick `queue_paused` during a build. The session stops, `attempts` stays the same, and unticking it restarts the stage
+- [ ] Reboot during a build. Sign-in and the scheduled task come back, and the interrupted stage counts as one attempt
+- [ ] Leave two or three items running overnight
+
+**The MVP is done when all of these pass.** Use it for a week or so before adding anything from the list below.
+
+---
+
+# Later
+In order, matching the phases in the design doc. Most of it can go through the queue as work items.
+
+## Phase 2: design, review and fix
+- [ ] Design, design review, code review and fix stages, with a 2-round fix limit
+- [ ] `changes_requested` and the revise stage. The runner unticks the box when revising starts (open question 7)
+- [ ] Packet summary, and the morning report in `Queue Report/`
+
+## Phase 3: sign-off and merging
+- [ ] `signed_off` starts the merge, so you no longer merge on GitHub by hand
+- [ ] The merge lane, and the heavy-job lock it shares with the pipeline
+
+## Phase 4: demos
+- [ ] The runner records the demo and adds it to the packet
+
+## Phase 5: watchdog and checkup
+- [ ] The watchdog's rules
+	- [ ] A broken worktree sets `status: blocked` and `blocked_reason` on the item, never `paused`
+	- [ ] Low disk pauses the queue with a flag file in the state folder, never by writing `queue_paused`. Record the reason in the flag file so the report can show it
+- [ ] `queue pause` and `queue resume`, which use the same flag file and stop the session right away, with desktop shortcuts
+- [ ] Each checkup writes `Checkups/YYYY-MM-DD HHmm.md` with the trigger, findings and actions
+- [ ] Delete checkup notes older than 30 days, going by the date in the filename and leaving `.gitkeep` alone
+- [ ] Link new checkup notes in the morning report
+- [ ] Unit tests for each of these rules
+
+## Phase 6: Docker, more checks and a second language
+- [ ] WSL2 and Docker Desktop
+	- [ ] Install with the WSL2 backend, and turn on "Start Docker Desktop when you sign in"
+	- [ ] Create `%USERPROFILE%\.wslconfig` with `memory=8GB` (optionally also `processors` and `swap`), then run `wsl --shutdown`
+	- [ ] Check it works with `docker run hello-world`
+- [ ] `image` and `services` support in `queue gate`. Pausing also stops the containers
+- [ ] A watchdog rule: Docker not answering pauses the queue with the flag file
+- [ ] `audit` in the gate, and the break-it stage
+- [ ] A second repo in a different language
+
+## Phase 7: portfolio
+- [ ] The design decisions page and a month of measured results
+
+## Phase 8: a second device
+Only if working from one device gets annoying. Remote access to the desktop (RDP or Tailscale) may be enough, and it needs no change to the queue.
+- [ ] Decide what the second device can do. Ticking boxes and reading packets needs much less than editing everything
+- [ ] Move the desktop's vault commits from Obsidian Git to the runner: pull, commit and push, with a secret scan
+- [ ] When both devices change the same lines, your version wins, with a unit test
+- [ ] A watchdog rule that reports vault conflicts
+- [ ] Set up the second device: clone, pre-commit hook, and auto pull every 5 minutes
+- [ ] Test it both ways: a tick on the second device reaches the runner, and the runner's change shows up there
+
+---
+
+# Open Questions
+Each has a recommendation, so "agreed" is enough to settle it.
+
+1. **Who writes `status: dropped`?** The sign-off stage says the human does, but the ownership rule says only the runner writes `status`.
+	- *Recommendation:* add a human checkbox, `dropped`, and let the runner set the status.
+	- Agreed.
+2. **Who owns `paused`?** The human pauses items, and the watchdog also pauses them, so both would write it.
+	- *Recommendation:* make `paused` human-only, and have the watchdog use `blocked` with `paused_reason`.
+	- Agreed.
+	- Update: the same goes for the checkup, and `paused_reason` is now `blocked_reason`.
+3. **Where does runner state live** (locks, `end.json`, `result.json`, logs)?
+	- *Recommendation:* outside the vault, for example `C:\queue\state`, so it never syncs.
+	- Agreed.
+4. **Where does the daily budget and `active_hours` setting go?**
+	- *Recommendation:* a `Queue settings.md` note in the vault, so it can be changed from the laptop.
+	- Agreed.
+	- Update: no `active_hours` and no daily or usage budget. The only setting is `queue_paused`, alongside desktop "Pause queue" and "Resume queue" shortcuts. Pausing is a hard stop that doesn't count as an attempt.
+	- Update (2026-12-29): the shortcuts moved to phase 5 (see question 10).
+5. ~~**Target repos on GitHub Free:** branch protection and auto-merge need public repos.~~
+	- ~~*Recommendation:* keep portfolio-safe repos public; for private ones use `push_branches: false` or a merge lane without auto-merge.~~
+	- Resolved: all repos (the vault, the runner and target repos) are public, so branch protection and auto-merge work on GitHub Free.
+6. **Should the vault repo stay private?** The runner repo is the public showpiece, and the vault will hold work items.
+	- *Recommendation:* keep the vault private.
+	- No I want both to be public.
+7. **Who unticks `changes_requested`?** (phase 2) It's human-owned, so by the ownership rule the runner can't clear it. If it stays ticked after the revise stage, the item looks like it needs revising again.
+	- *Recommendation:* one exception: the runner unticks `changes_requested` when it starts the revise stage, and changes no other human-owned property.
+	- Agreed.
+8. **What does `blocked` hold?** It's a text property, but `status: blocked` and `blocked_reason` already cover it, and nothing says what goes in it.
+	- *Recommendation:* remove `blocked` and keep the other two, so they can't disagree.
+	- Agreed.
+9. **Who commits the vault, now that there's one device?** The old plan had the runner pull, commit and push.
+	- *Recommendation (the plan assumes this):* leave it to Obsidian Git, which already works and scans for secrets. The runner then needs no git code for the vault. The catch is that the vault is only backed up while Obsidian is open.
+10. **Is the `queue_paused` checkbox enough for the MVP?** It takes effect on the runner's next run, so up to 5 minutes later.
+	- *Recommendation (the plan assumes this):* yes. The instant "Pause queue" shortcut comes in phase 5, with the flag file the watchdog also needs.
+11. **Is merging by hand on GitHub fine for the MVP?** `signed_off` and `changes_requested` do nothing until phases 2 and 3.
+	- *Recommendation (the plan assumes this):* yes. It leaves out the merge lane, the lock and rebasing. If a PR needs changes, fix the branch yourself, or drop the item and file a new one.
+
+---
+
+# Already done
+Finished on the laptop before the change to one device, and kept as a record. The step numbers are the old ones (L for laptop, D for desktop), and notes about syncing between the two no longer apply.
 
 **Gaps found in the config (12/21/2026):**
 - ~~**Property types:** none of the queue properties have a type yet. `types.json` only lists the Tasks plugin's `TQ_*` fields.~~ Settled: every queue property now has a type.
@@ -14,10 +226,6 @@ Work through each bucket from top to bottom: nothing depends on a later step in 
 - ~~**Folder name:** the folder and the design doc used different capitalization.~~ Settled: `For You` everywhere. The runner has to match it exactly.
 - ~~**Empty folders:** `Completed/2026/12`, `Completed/2027/1` and `Queue Report/` have no `.gitkeep`, so git doesn't track them and they won't reach the desktop. Also, `1` doesn't match the `YYYY/MM` format, which would be `01`.~~ Settled: `Queue Report/` has a `.gitkeep`, and the empty `Completed` subfolders are gone.
 - ~~**Git branches:** there's a leftover local `main` branch next to `master`, and only `origin/master` is on the remote.~~ Settled: `master` is the only branch.
-
----
-
-# Laptop bucket
 
 ## L1. Vault structure cleanup
 - [x] Use `For You` for the folder and in every doc, matching what git already tracks ✅ 2026-12-21
@@ -102,154 +310,10 @@ Set through the Obsidian property menu, or edit `.obsidian/types.json` with Obsi
 	- `Dashboard.md` at the vault root, built with Bases, so you can tick `signed_off` and your other boxes right in the tables
 
 ## L8. GitHub prep (in the browser)
-- [ ] Create the runner repo ~~(it can stay private until phase 7)~~ as public from the start (open question 6)
-- [ ] Make the `AgenticQueue` vault repo public (open question 6)
-	- [x] Decide whether your commit email can be public. Every vault commit so far carries your real address. To hide it, switch to GitHub's `noreply` address for new commits; the old commits need a history rewrite, or a fresh repo ✅ 2026-12-21
-		- I dont care if they see my email address. 
-	- [ ] Expand `README.md` (currently just a title): what the vault is, how items move through the folders, and a link to the runner repo
-		- Drafted on 2026-12-26. Read it over, and add the runner repo's link once that repo exists
-	- [ ] Look through the vault's git history for anything you wouldn't publish. Making the repo public publishes every past commit, not just the current files. Run `gitleaks` over the history too; it finds secrets, but you still need to look for personal details yourself
-		- First pass on 2026-12-26: no secrets, phone numbers, home address or images. Tick after your own look
-	- [x] Then change it under Settings → General → Danger Zone → Change visibility ✅ 2026-12-26
+- [x] Decide whether your commit email can be public. Every vault commit so far carries your real address. To hide it, switch to GitHub's `noreply` address for new commits; the old commits need a history rewrite, or a fresh repo ✅ 2026-12-21
+	- I dont care if they see my email address. 
+- [x] Make the `AgenticQueue` vault repo public (Settings → General → Danger Zone → Change visibility) ✅ 2026-12-26
 - [x] Make sure the target repo is public and has a GitHub Actions workflow that has run at least once. GitHub only offers a check as "required" after it has run ✅ 2026-12-26
 - [x] On the target repo, turn on branch protection for ~~`main`~~ `master` with required checks ✅ 2026-12-26
 - [x] On the target repo, turn on "Allow auto-merge" ✅ 2026-12-26
 	- ~~On GitHub Free, branch protection and auto-merge only work on **public** repos (see open question 5)~~
-
-## L9. Runner: phase 1
-D7 installs this on the desktop, so it has to be finished first.
-- [ ] Scaffold the TypeScript project and its CI
-- [ ] Make the runner state folder a config setting, outside the vault and outside any repo (open question 3)
-- [ ] Settle open question 7 (who unticks `changes_requested`)
-- [ ] Write the picking function and its unit tests (it's a pure function, so it doesn't need the desktop)
-	- [ ] Include tests for `dropped` (dependents go to blocked, "dependency dropped") and `paused` (skipped)
-- [ ] Secret scan before pushes (open question 6)
-	- [ ] Run `gitleaks` before every vault or branch push. If it finds something, or isn't installed, stop the push and report it without printing the secret
-	- [ ] Unit test: a planted fake secret stops the push
-- [ ] Vault sync: pull, read the notes, write only runner-owned properties, move items between folders, commit and push
-	- [ ] When the desktop merges, the laptop's version wins (in git, `theirs` for a merge; the laptop's own setting is `ours`)
-	- [ ] Unit test: a human change and a runner change to the same lines keeps the human's
-- [ ] `queue gate`: takes the heavy-job lock, starts the services, runs the repo note's commands and prints the counts
-- [ ] Stage prompts (open question 6)
-	- [ ] Write `prompts/shared/public-output.md` in the runner repo: everything written to the vault, commits or PRs is public, so summarize logs and never include secrets, personal details or full local paths
-	- [ ] Write the build stage prompt
-	- [ ] Have the runner add the shared file to every stage and checkup prompt, with a unit test that no prompt goes out without it
-- [ ] Stage launcher: starts `claude -p` in the item's worktree, writes `end.json` when it exits, then reads `result.json` and moves the item on
-	- [ ] "Usage limit reached" doesn't count as an attempt, and the stage resumes after the limit resets
-	- [ ] A stage interrupted by a reboot counts as one attempt and starts again
-- [ ] Pause switch (open question 4)
-	- [ ] `queue pause`: writes a flag file in the state folder, then hard-stops right away by ending the running Claude session and stopping its containers
-	- [ ] `queue resume`: deletes the flag file
-	- [ ] On every run, the runner treats the flag file or `queue_paused` in `Queue settings.md` as paused. If a stage is still running, it does the same hard stop
-	- [ ] A hard-stopped stage doesn't count as an attempt, and the item restarts that stage on resume
-	- [ ] Unit tests for the paused check and for "a hard stop isn't an attempt"
-
-## L10. Runner: later phases
-Start this after the phase 1 checks (D9) pass. By then it can go through the queue as work items.
-- [ ] Morning report (phase 2): writes to `Queue Report/`
-- [ ] Watchdog and checkup (phase 5)
-	- [ ] A broken worktree sets `status: blocked` and `blocked_reason` on the item, never `paused`
-	- [ ] Docker down or low disk pauses the queue with the flag file in the state folder, never by writing `queue_paused`. Record the reason in the flag file so the report can show it
-	- [ ] Each checkup writes `Checkups/YYYY-MM-DD HHmm.md` with the trigger, findings and actions
-	- [ ] Delete checkup notes older than 30 days, going by the date in the filename and leaving `.gitkeep` alone
-	- [ ] Link new checkup notes in the morning report
-	- [ ] Unit tests for each of these rules
-
----
-
-# Desktop bucket
-
-## D1. Keep it always on
-- [ ] Power settings: never sleep, hibernate off
-- [ ] Automatic sign-in (Sysinternals Autologon)
-- [ ] Windows Update active hours and restart policy, so it doesn't reboot by surprise in the middle of a stage
-- [ ] Turn on long paths (the `LongPathsEnabled` registry setting)
-- [ ] Optional: RDP or Tailscale to check on the desktop from the laptop
-
-## D2. Core tools
-- [ ] Git for Windows
-	- [ ] Set name and email
-	- [ ] `git config --global core.longpaths true`
-- [ ] GitHub CLI, then `gh auth login`
-- [ ] Node LTS
-- [ ] `gitleaks`, and check that `gitleaks version` works in a new terminal (already on the laptop, see L6)
-
-## D3. Claude Code
-- [ ] Install it and sign in with the subscription plan
-- [ ] **Make sure `ANTHROPIC_API_KEY` is not set anywhere.** If it is, sessions bill the API instead of the plan
-- [ ] Test a headless run: `claude -p "hello" --model haiku --output-format json`, and check that `total_cost_usd` comes back
-
-## D4. WSL2 and Docker Desktop
-- [ ] Turn on WSL2 and install Docker Desktop with the WSL2 backend
-- [ ] Turn on "Start Docker Desktop when you sign in"
-- [ ] Create `%USERPROFILE%\.wslconfig` with `memory=8GB` (optionally also `processors` and `swap`), then run `wsl --shutdown`
-- [ ] Check it works with `docker run hello-world`
-- [ ] Pre-pull `postgres:16`, the Playwright image and VHS
-
-## D5. Vault clone and sync test
-Needs L5 (a work item to tick) and L6 (auto pull on the laptop).
-- [ ] Clone `AgenticQueue` onto the local drive (Obsidian isn't needed on the desktop)
-- [ ] Give the runner its own git author name so its commits stand out in history
-- [ ] Round-trip test: tick `ready` on the laptop, pull on the desktop and see it arrive. Untick it afterwards
-- [ ] Round-trip test: commit and push on the desktop and see it arrive on the laptop
-
-## D6. Code folders
-Needs L5 (the target repo is chosen).
-- [ ] Create `C:\code\` for repos and worktrees
-- [ ] Create `C:\queue\state\` for locks, `end.json`, `result.json` and logs. It sits outside the vault and outside any repo, so it never syncs or ends up in public history (open question 3)
-- [ ] Clone the first target repo
-- [ ] Add that repo's `.claude/settings.json`: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs
-- [ ] If its gate runs on Windows instead of Docker: `npx playwright install chromium`
-
-## D7. Install the runner and test it by hand
-Needs L9 (the runner). It isn't scheduled yet, so nothing starts on its own during these tests.
-- [ ] Clone the runner repo, then `npm install` and build
-- [ ] Run `queue gate` by hand on the first repo
-- [ ] Run one build stage by hand and record its turns, `total_cost_usd` and how long it took
-- [ ] Secret scan test: commit a fake key on a throwaway `claude/` branch and confirm the runner refuses to push it, then delete the branch
-
-## D8. Schedule it
-- [ ] Desktop shortcuts "Pause queue" and "Resume queue" that run `queue pause` and `queue resume`
-- [ ] Task Scheduler task
-	- [ ] Runs every 5 minutes
-	- [ ] Runs as your user, only when signed in (Docker and Claude credentials need the session)
-	- [ ] Hidden window
-	- [ ] "Do not start a new instance" so runs can't overlap
-
-## D9. Phase 1 checks
-- [ ] Tick `ready` on the first work item and confirm the runner picks it up
-- [ ] Hard-stop test: click "Pause queue" during a build. The session and containers stop, memory frees up, `attempts` stays the same, and "Resume queue" restarts the stage
-- [ ] Round-trip test: tick `queue_paused` in `Queue settings.md` on the laptop and confirm the runner stops, then untick it and confirm it resumes
-- [ ] Reboot test: auto sign-in works, Docker starts, the scheduled task fires, and the interrupted stage counts as one attempt
-
----
-
-# Open Questions
-Each has a recommendation, so "agreed" is enough to settle it.
-
-1. **Who writes `status: dropped`?** The sign-off stage says the human does, but the ownership rule says only the runner writes `status`.
-	- *Recommendation:* add a human checkbox, `dropped`, and let the runner set the status.
-	- Agreed.
-2. **Who owns `paused`?** The human pauses items, and the watchdog also pauses them, so both would write it.
-	- *Recommendation:* make `paused` human-only, and have the watchdog use `blocked` with `paused_reason`.
-	- Agreed.
-	- Update: the same goes for the checkup, and `paused_reason` is now `blocked_reason`.
-3. **Where does runner state live** (locks, `end.json`, `result.json`, logs)?
-	- *Recommendation:* outside the vault, for example `C:\queue\state`, so it never syncs.
-	- Agreed.
-4. **Where does the daily budget and `active_hours` setting go?**
-	- *Recommendation:* a `Queue settings.md` note in the vault, so it can be changed from the laptop.
-	- Agreed.
-	- Update: no `active_hours` and no daily or usage budget. The only setting is `queue_paused`, alongside desktop "Pause queue" and "Resume queue" shortcuts. Pausing is a hard stop that doesn't count as an attempt.
-5. ~~**Target repos on GitHub Free:** branch protection and auto-merge need public repos.~~
-	- ~~*Recommendation:* keep portfolio-safe repos public; for private ones use `push_branches: false` or a merge lane without auto-merge.~~
-	- Resolved: all repos (the vault, the runner and target repos) are public, so branch protection and auto-merge work on GitHub Free.
-6. **Should the vault repo stay private?** The runner repo is the public showpiece, and the vault will hold work items.
-	- *Recommendation:* keep the vault private.
-	- No I want both to be public.
-7. **Who unticks `changes_requested`?** It's human-owned, so by the ownership rule the runner can't clear it. If it stays ticked after the revise stage, the item looks like it needs revising again.
-	- *Recommendation:* one exception: the runner unticks `changes_requested` when it starts the revise stage, and changes no other human-owned property.
-	- Agreed.
-8. **What does `blocked` hold?** It's a text property, but `status: blocked` and `blocked_reason` already cover it, and nothing says what goes in it.
-	- *Recommendation:* remove `blocked` and keep the other two, so they can't disagree.
-	- Agreed.
