@@ -38,13 +38,14 @@ Work from top to bottom: nothing depends on a later step.
 	- [x] Test a headless run: `claude -p "hello" --model haiku --output-format json`, and check that `total_cost_usd` comes back ✅ 2026-12-31
 
 ## 2. Move the vault to the desktop
-- [ ] On the laptop, let Obsidian Git finish its last push, then check that the newest commit is on GitHub
-- [ ] On the laptop, close the vault and remove it from Obsidian's vault list, so it can't commit or push again. Keep the folder until the end of this step
-- [ ] On the desktop, clone `AgenticQueue` to the local drive, outside OneDrive or any other synced folder
-- [ ] Copy `.git/hooks/pre-commit` over from the laptop's folder. Git doesn't sync hooks, and this one blocks commits that contain a secret
-- [ ] Open the vault in Obsidian and turn on community plugins when it asks
+- [x] On the laptop, let Obsidian Git finish its last push, then check that the newest commit is on GitHub ✅ 2026-12-31
+- [x] On the laptop, close the vault and remove it from Obsidian's vault list, so it can't commit or push again. Keep the folder until the end of this step ✅ 2026-12-31
+- [x] On the desktop, clone `AgenticQueue` to the local drive, outside OneDrive or any other synced folder ✅ 2026-12-31
+- [x] Copy `.git/hooks/pre-commit` over from the laptop's folder. Git doesn't sync hooks, and this one blocks commits that contain a secret ✅ 2026-12-31
+	- Wrote a new hook on the desktop instead of copying the laptop's. It blocks a commit if `gitleaks` finds a secret or isn't installed, and also looks in winget's folder in case `gitleaks` isn't on Obsidian's PATH
+- [x] Open the vault in Obsidian and turn on community plugins when it asks ✅ 2026-12-31
 - [ ] Check that the dashboard, the dropdowns, and "New work item" and "New repo note" still work. Delete the test notes afterwards
-- [ ] Edit a note and confirm the auto-commit reaches GitHub
+- [x] Edit a note and confirm the auto-commit reaches GitHub ✅ 2026-12-31
 - [ ] Confirm the hook works: in a shell, try to commit a throwaway note with a fake key in it, see that it's blocked, then delete the note. Do this with Obsidian closed
 - [ ] Set Obsidian to open at sign-in, since the vault is only backed up while it's open
 - [ ] Delete the laptop's copy of the vault
