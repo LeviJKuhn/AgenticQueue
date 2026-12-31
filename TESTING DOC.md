@@ -1,1 +1,0 @@
-Establishing this doc to ensure that updates from desktop machine update github repository

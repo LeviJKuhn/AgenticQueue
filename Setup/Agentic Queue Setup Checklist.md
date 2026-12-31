@@ -25,17 +25,17 @@ Work from top to bottom: nothing depends on a later step.
 # MVP
 
 ## 1. Desktop tools
-- [ ] Git for Windows
-	- [ ] Set name and email
-	- [ ] `git config --global core.longpaths true`
-- [ ] Turn on long paths in Windows (the `LongPathsEnabled` registry setting)
-- [ ] GitHub CLI, then `gh auth login`
-- [ ] Node 24 LTS (the website's CI uses 24)
-- [ ] `gitleaks` (`winget install Gitleaks.Gitleaks`), then check that `gitleaks version` works in a new terminal
-- [ ] Obsidian
-- [ ] Claude Code, signed in with the subscription plan
-	- [ ] **Make sure `ANTHROPIC_API_KEY` is not set anywhere.** If it is, sessions bill the API instead of the plan
-	- [ ] Test a headless run: `claude -p "hello" --model haiku --output-format json`, and check that `total_cost_usd` comes back
+- [x] Git for Windows ✅ 2026-12-31
+	- [x] Set name and email ✅ 2026-12-31
+	- [x] `git config --global core.longpaths true` ✅ 2026-12-31
+- [x] Turn on long paths in Windows (the `LongPathsEnabled` registry setting) ✅ 2026-12-31
+- [x] GitHub CLI, then `gh auth login` ✅ 2026-12-31
+- [x] Node 24 LTS (the website's CI uses 24) ✅ 2026-12-31
+- [x] `gitleaks` (`winget install Gitleaks.Gitleaks`), then check that `gitleaks version` works in a new terminal ✅ 2026-12-31
+- [x] Obsidian ✅ 2026-12-31
+- [x] Claude Code, signed in with the subscription plan ✅ 2026-12-31
+	- [x] **Make sure `ANTHROPIC_API_KEY` is not set anywhere.** If it is, sessions bill the API instead of the plan ✅ 2026-12-31
+	- [x] Test a headless run: `claude -p "hello" --model haiku --output-format json`, and check that `total_cost_usd` comes back ✅ 2026-12-31
 
 ## 2. Move the vault to the desktop
 - [ ] On the laptop, let Obsidian Git finish its last push, then check that the newest commit is on GitHub
