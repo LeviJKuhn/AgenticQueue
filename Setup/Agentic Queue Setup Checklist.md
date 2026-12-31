@@ -80,15 +80,24 @@ None of this starts a Claude session, so it costs nothing to test.
 
 ## 6. Runner: building an item
 - [ ] `queue gate`: runs the repo note's `setup`, `build`, `lint` and `test` commands on Windows and prints the counts
+- [ ] `queue add <package>`: the only way a session can add a package. It's the MVP's stand-in for Docker, which comes in phase 1.5
+	- [ ] Install with scripts turned off (`--ignore-scripts`)
+	- [ ] Refuse versions that are very new (npm's `min-release-age`) and packages with few downloads
+	- [ ] Record each package it adds in the state folder
+	- [ ] The gate fails before `setup` if `package.json` or the lockfile has a change `queue add` didn't make
+	- [ ] Change `setup` in the website's repo note to `npm ci --ignore-scripts`, once the build and tests are shown to pass with it. Otherwise the gate would run the scripts `queue add` skipped
+	- [ ] Allow `queue add` in the website's `.claude/settings.json`, and keep `npm install` denied
+	- [ ] Unit tests: a refused package isn't installed, and an unrecorded package fails the gate
 - [ ] Create a worktree and a `claude/<item>` branch for each item, and remove the worktree when the item is completed
 - [ ] Prompts
 	- [ ] `prompts/shared/public-output.md`: everything written to the vault, commits or PRs is public, so summarize logs and never include secrets, personal details or full local paths
-	- [ ] The build prompt
+	- [ ] The build prompt. It says to use `queue add` for a new package and, if that's refused, to stop and report which package is needed
 	- [ ] The runner adds the shared file to every prompt, with a unit test that no prompt goes out without it
 - [ ] Stage launcher: starts `claude -p` in the worktree, writes `end.json` when it exits, then reads `result.json`
 	- [ ] Turn and time limits, and 3 attempts before the item is blocked
 	- [ ] "Usage limit reached" doesn't count as an attempt, and the stage resumes after the limit resets
 	- [ ] A stage interrupted by a reboot counts as one attempt and starts again
+	- [ ] A refused package blocks the item straight away with the package's name, instead of using up the other attempts. The queue moves on to the next item
 - [ ] Pausing: when `queue_paused` is ticked, the next run ends the session and starts nothing new
 	- [ ] Unit tests: a paused queue starts nothing, and a stage stopped by pausing isn't an attempt
 
@@ -97,6 +106,7 @@ None of this starts a Claude session, so it costs nothing to test.
 - [ ] Secret scan: run `gitleaks` before every branch push. If it finds something, or isn't installed, stop the push and report it without printing the secret
 	- [ ] Unit test: a planted fake secret stops the push
 - [ ] Push the branch (only `claude/` branches), open a draft PR, set `branch` and `pr`, and move the item to `For You`
+	- [ ] List any new packages at the top of the PR, so merging it approves them
 - [ ] When the PR has been merged on GitHub, set `status: merged` and move the item to `Completed`
 - [ ] When `dropped` is ticked, close the PR, set `status: dropped` and move the item to `Completed`
 
@@ -132,6 +142,18 @@ Nothing is scheduled yet, so nothing starts on its own.
 # Later
 In order, matching the phases in the design doc. Most of it can go through the queue as work items.
 
+## Phase 1.5: Docker
+The first feature after the MVP. It keeps package code away from the desktop's files and sign-ins.
+- [ ] WSL2 and Docker Desktop
+	- [ ] Install with the WSL2 backend, and turn on "Start Docker Desktop when you sign in"
+	- [ ] Create `%USERPROFILE%\.wslconfig` with `memory=8GB` (optionally also `processors` and `swap`), then run `wsl --shutdown`
+	- [ ] Check it works with `docker run hello-world`
+- [ ] `image` support in `queue gate`. Pausing also stops the containers
+- [ ] An image for the website that includes Chromium, set as `image` in its repo note
+- [ ] Run `queue add` in the container too, keeping its checks
+- [ ] Give containers only the worktree: no GitHub or Claude sign-ins, and no other folders
+- [ ] If Docker isn't answering, the runner doesn't start items that need it, and it isn't counted as an attempt
+
 ## Phase 2: design, review and fix
 - [ ] Design, design review, code review and fix stages, with a 2-round fix limit
 - [ ] `changes_requested` and the revise stage. The runner unticks the box when revising starts (open question 7)
@@ -148,19 +170,15 @@ In order, matching the phases in the design doc. Most of it can go through the q
 - [ ] The watchdog's rules
 	- [ ] A broken worktree sets `status: blocked` and `blocked_reason` on the item, never `paused`
 	- [ ] Low disk pauses the queue with a flag file in the state folder, never by writing `queue_paused`. Record the reason in the flag file so the report can show it
+	- [ ] Docker not answering pauses the queue with the same flag file
 - [ ] `queue pause` and `queue resume`, which use the same flag file and stop the session right away, with desktop shortcuts
 - [ ] Each checkup writes `Checkups/YYYY-MM-DD HHmm.md` with the trigger, findings and actions
 - [ ] Delete checkup notes older than 30 days, going by the date in the filename and leaving `.gitkeep` alone
 - [ ] Link new checkup notes in the morning report
 - [ ] Unit tests for each of these rules
 
-## Phase 6: Docker, more checks and a second language
-- [ ] WSL2 and Docker Desktop
-	- [ ] Install with the WSL2 backend, and turn on "Start Docker Desktop when you sign in"
-	- [ ] Create `%USERPROFILE%\.wslconfig` with `memory=8GB` (optionally also `processors` and `swap`), then run `wsl --shutdown`
-	- [ ] Check it works with `docker run hello-world`
-- [ ] `image` and `services` support in `queue gate`. Pausing also stops the containers
-- [ ] A watchdog rule: Docker not answering pauses the queue with the flag file
+## Phase 6: more checks and a second language
+- [ ] `services` support in `queue gate`. Pausing also stops the service containers
 - [ ] `audit` in the gate, and the break-it stage
 - [ ] A second repo in a different language
 
@@ -216,6 +234,9 @@ Each has a recommendation, so "agreed" is enough to settle it.
 	- Agreed.
 11. **Is merging by hand on GitHub fine for the MVP?** `signed_off` and `changes_requested` do nothing until phases 2 and 3.
 	- *Recommendation:* yes. It leaves out the merge lane, the lock and rebasing. If a PR needs changes, fix the branch yourself, or drop the item and file a new one.
+	- Agreed.
+12. **How do agents add packages while you're away?** Plain `npm install` is denied, because installing can run a stranger's code on the desktop.
+	- *Recommendation:* a guarded `queue add` command in the MVP, then Docker as the first feature after it (phase 1.5, moved up from phase 6). Until then, a new package's code still runs on the desktop during builds and tests.
 	- Agreed.
 
 ---

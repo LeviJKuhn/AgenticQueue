@@ -33,7 +33,7 @@ A summary of the structures, decisions and reasoning behind a small-scale, singl
 ## 1. Machine and environment
 
 - **The always-on desktop runs everything, on Windows:** Node/TypeScript, Git for Windows and Claude Code. Task Scheduler starts the runner every 5 minutes, and worktrees live on the local drive.
-- **Linux work runs in Docker Desktop (WSL2 backend), from phase 6.** The first project runs directly on Windows, so the MVP doesn't need Docker. A repo that names a Docker image runs its gate in a container. Without an image, its commands run directly on Windows.
+- **Linux work runs in Docker Desktop (WSL2 backend), from phase 1.5, right after the MVP.** The first project runs directly on Windows, so the MVP doesn't need Docker. A repo that names a Docker image runs its gate in a container. Without an image, its commands run directly on Windows.
   - The worktree is mounted into the container, and build output goes to a named volume, because building straight onto a mounted Windows folder is slow.
   - WSL memory is capped (for example 8 GB in `.wslconfig`) so a container build can't starve Windows.
 - **Why Windows rather than a runner inside WSL:** the queue stays where Claude Code and the tooling already work, and containers still give real Linux and Docker experience.
@@ -153,6 +153,12 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 - The build and fix stages call it themselves before they finish, but **only the runner's run, from a clean checkout, counts.**
 - **Why:** verification is deterministic and free, so it can't be talked around by a model's judgment.
 
+**New packages** go through a second command, `queue add <package>`, because sessions can't run `npm install` themselves.
+- It installs with scripts turned off, refuses very new or rarely downloaded packages, and records what it added. The gate fails on any package change it didn't make.
+- New packages are listed at the top of the PR, and merging it approves them.
+- If a package is refused, the item is blocked straight away with the package's name, and the queue moves on.
+- **Why:** agents can add what they need while the human is away, without running whatever they pick. In the MVP a new package's code still runs on the desktop during builds and tests. From phase 1.5, installs, builds and tests run in a container that can only see the worktree.
+
 ## 7. Git and GitHub
 
 - Each item gets a worktree and a `claude/<item>` branch.
@@ -162,7 +168,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 ## 8. Safety rails
 
-- **Permissions:** each repo's `.claude/settings.json` allows edits, `queue gate` and local git, and denies `git push`, `gh` and network installs. There's no `--dangerously-skip-permissions`.
+- **Permissions:** each repo's `.claude/settings.json` allows edits, `queue gate`, `queue add` and local git, and denies `git push`, `gh` and direct network installs. There's no `--dangerously-skip-permissions`.
 - **Limits per item:** 3 attempts per stage, 2 fix rounds, `--max-turns` per stage, and a time limit per stage. Past any limit the item goes to `For You` as blocked, with the reason.
 - **Public output:** the vault and all repos are public. The runner adds one shared rule file (`prompts/shared/public-output.md` in the runner repo) to every stage and checkup prompt: summarize logs, and never include secrets, personal details or full local paths. The vault's `CLAUDE.md` has the same rule for sessions opened in the vault.
 - **Secret scan:** the runner runs `gitleaks` before every branch push, and stops the push if it finds something. The vault's pre-commit hook does the same for vault commits. Models can miss instructions, so this is the real safeguard for secrets.
@@ -279,7 +285,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 | Decision         | Chosen                                                             | Reasoning                                                                                |
 | ---------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Where it runs    | Windows on an always-on desktop; Linux via Docker from phase 6     | The tooling already works there; Docker still gives Linux experience                     |
+| Where it runs    | Windows on an always-on desktop; Linux via Docker from phase 1.5   | The tooling already works there; Docker still gives Linux experience                     |
 | Devices          | The desktop only; a second device in phase 8                       | No syncing, so no merge conflicts, and a sooner MVP                                      |
 | First version    | Build and gate only, merged by hand on GitHub                      | Proves the whole path from start to finish before adding stages                          |
 | Concurrency      | One pipeline lane, a merge lane, one heavy-job lock                | 16 GB can't take two builds; merges shouldn't wait behind builds                         |
@@ -300,12 +306,13 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 The steps are in [[Agentic Queue Setup Checklist]].
 
-1. **The MVP, on the desktop only:** environment setup, one repo note and `queue gate`, the picking function with its tests, the build stage, usage-limit handling and the `queue_paused` checkbox. A finished item gets a draft PR and lands in `For You`; the human merges it on GitHub or ticks `dropped`. **Measure a real build session.**
+1. **The MVP, on the desktop only:** environment setup, one repo note, `queue gate` and `queue add`, the picking function with its tests, the build stage, usage-limit handling and the `queue_paused` checkbox. A finished item gets a draft PR and lands in `For You`; the human merges it on GitHub or ticks `dropped`. **Measure a real build session.**
+   **1.5. Docker:** installs, builds and tests run in a container that can only see the worktree. It's the first feature after the MVP, and it replaces the desktop as the place where new packages run.
 2. **Design, review and fix:** the design and design-review stages, code review plus fix (2-round limit), changes requested, Haiku packet text, and the morning report.
 3. **Sign-off and the merge lane:** `signed_off` starts the merge; the heavy-job lock; rebase with a session only on conflict; auto-merge behind CI; dependents unblock on merge.
 4. **The demo and the packet:** the Playwright or terminal demo written in build, recorded by the runner, and summarized by Haiku without images.
 5. **The watchdog and the checkup:** the rules (each unit-tested), blocking stuck items, pausing the queue, the pause shortcuts, and an on-demand checkup capped per day, with its notes and their 30-day cleanup.
-6. **Docker, cheap validation, mini break it, and a second language:** images and services in the gate, audit and stricter checks, the break-it checklist, and a second repo of a different language and kind with no runner changes.
+6. **Cheap validation, mini break it, and a second language:** services in the gate, audit and stricter checks, the break-it checklist, and a second repo of a different language and kind with no runner changes.
 7. **The portfolio:** the queue has built its own later phases, and the design decisions page and a month of measured results are published.
 8. **A second device, if it's still wanted:** the runner takes over committing the vault and syncs it through git, the human's version wins a conflict, and the watchdog reports conflicts.
 
