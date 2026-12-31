@@ -49,7 +49,7 @@ Work from top to bottom: nothing depends on a later step.
 - [x] Confirm the hook works: in a shell, try to commit a throwaway note with a fake key in it, see that it's blocked, then delete the note. Do this with Obsidian closed ✅ 2026-12-31
 - [x] Set Obsidian to open at sign-in, since the vault is only backed up while it's open ✅ 2026-12-31
 	- A shortcut in the Windows Startup folder, which opens it minimized
-- [ ] Delete the laptop's copy of the vault
+- [x] Delete the laptop's copy of the vault ✅ 2026-12-31
 
 ## 3. Code folders and the first project
 - [ ] Create `C:\code\` for repos and worktrees
