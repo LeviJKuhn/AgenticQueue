@@ -56,7 +56,8 @@ Work from top to bottom: nothing depends on a later step.
 - [x] Create `C:\queue\state\` for locks, `end.json`, `result.json` and logs. It sits outside the vault and outside any repo, so it never ends up in public history ✅ 2026-12-31
 - [x] Clone `LeviJKuhn.github.io` into `C:\code\` ✅ 2026-12-31
 - [x] Run `npm ci`, `npx playwright install chromium`, then the repo note's build, lint and test commands by hand. All of them should pass before an agent touches the project ✅ 2026-12-31
-- [ ] Add that repo's `.claude/settings.json` through a PR: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs
+- [x] Add that repo's `.claude/settings.json` through a PR: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs ✅ 2026-12-31
+	- The allow rules only work once the repo folder is trusted: run `claude` in it once and accept the prompt. Its worktrees are then trusted too. Do this for every new repo
 
 ## 4. GitHub
 - [ ] Look through the vault's git history for anything you wouldn't publish. The repo is already public, so do this soon
