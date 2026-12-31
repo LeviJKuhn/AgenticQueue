@@ -2,7 +2,7 @@
 
 A work queue for coding agents. Each task is a Markdown note that moves from design to a tested, reviewable pull request without anyone watching, and nothing merges until a person signs off.
 
-This repo is the queue's **vault**: an [Obsidian](https://obsidian.md) folder that holds the work items, the notes about each project, and the design. The program that runs the queue will live in its own repo.
+This repo is the queue's **vault**: an [Obsidian](https://obsidian.md) folder that holds the work items, the notes about each project, and the design. The program that runs the queue lives in its own repo, [AgenticQueueRunner](https://github.com/LeviJKuhn/AgenticQueueRunner).
 
 > **Status: in progress.** The vault is set up and the design is written. The runner isn't built yet, so nothing described under "How it works" runs on its own today. The first version will only build and test an item and open its pull request; the other stages come after it. Progress is tracked in the [setup checklist](Setup/Agentic%20Queue%20Setup%20Checklist.md).
 
