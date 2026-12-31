@@ -52,10 +52,10 @@ Work from top to bottom: nothing depends on a later step.
 - [x] Delete the laptop's copy of the vault ✅ 2026-12-31
 
 ## 3. Code folders and the first project
-- [ ] Create `C:\code\` for repos and worktrees
-- [ ] Create `C:\queue\state\` for locks, `end.json`, `result.json` and logs. It sits outside the vault and outside any repo, so it never ends up in public history
-- [ ] Clone `LeviJKuhn.github.io` into `C:\code\`
-- [ ] Run `npm ci`, `npx playwright install chromium`, then the repo note's build, lint and test commands by hand. All of them should pass before an agent touches the project
+- [x] Create `C:\code\` for repos and worktrees ✅ 2026-12-31
+- [x] Create `C:\queue\state\` for locks, `end.json`, `result.json` and logs. It sits outside the vault and outside any repo, so it never ends up in public history ✅ 2026-12-31
+- [x] Clone `LeviJKuhn.github.io` into `C:\code\` ✅ 2026-12-31
+- [x] Run `npm ci`, `npx playwright install chromium`, then the repo note's build, lint and test commands by hand. All of them should pass before an agent touches the project ✅ 2026-12-31
 - [ ] Add that repo's `.claude/settings.json` through a PR: allow edits, `queue gate` and local git; deny `git push`, `gh` and network installs
 
 ## 4. GitHub
