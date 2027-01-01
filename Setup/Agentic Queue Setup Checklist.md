@@ -60,11 +60,11 @@ Work from top to bottom: nothing depends on a later step.
 	- The allow rules only work once the repo folder is trusted: run `claude` in it once and accept the prompt. Its worktrees are then trusted too. Do this for every new repo
 
 ## 4. GitHub
-- [ ] Look through the vault's git history for anything you wouldn't publish. The repo is already public, so do this soon
+- [x] Look through the vault's git history for anything you wouldn't publish. The repo is already public, so do this soon ✅ 2027-01-01
 	- First pass on 2026-12-26: no secrets, phone numbers, home address or images. Tick after your own look
 - [x] Create the runner repo as public, and clone it into `C:\code\` ✅ 2026-12-31
 	- `AgenticQueueRunner`. Its main branch is `main`, while the vault and the website use `master`
-- [ ] Read over `README.md` and add the runner repo's link
+- [x] Read over `README.md` and add the runner repo's link ✅ 2027-01-01
 	- The link is added. Tick after reading it over
 
 ## 5. Runner: picking work

@@ -224,7 +224,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 
 - **Sonnet for stages that write code; Haiku for stages that read or summarize; no Opus.** Haiku's per-token price is a small fraction of Sonnet's (about a twentieth), with a surcharge once prompts pass a long-context threshold.
 - **Haiku never fixes code.** It's fine for following written steps and summarizing, but weaker at noticing that something looks wrong and at repairing failures.
-- **Everything stays on the plan; no API account** (money is tight). The plan doesn't bill per token, but tokens consume its usage windows, so the API-equivalent cost estimates how many items fit in a window.
+- **Everything stays on the plan; no API account** (look for cost-effective solutions before ones that cost money). The plan doesn't bill per token, but tokens consume its usage windows, so the API-equivalent cost estimates how many items fit in a window.
 - **Batch mode was rejected:**
   - it's API-only, so it would mean paying where the plan costs nothing extra;
   - batches answer one request at a time, sometimes after a long delay, and code stages need dozens of dependent turns;
@@ -293,7 +293,7 @@ One shared command. It takes the heavy-job lock, starts any services, runs the r
 | Language support | Per-repo notes, nothing language-specific in the runner            | New project = new note, no code change                                                   |
 | Scheduling       | A pure, tested function in code                                    | A model dispatcher becomes costly through sheer run count                                |
 | Models           | Sonnet writes, Haiku reads, no Opus                                | Cost; Haiku is weak at fixing                                                            |
-| Billing          | Subscription plan only; batch mode rejected                        | Money is tight; batch doesn't fit multi-turn work                                        |
+| Billing          | Subscription plan only; batch mode rejected                        | Cost-effective options come first; batch doesn't fit multi-turn work                     |
 | Verification     | Token-free gates over model judges                                 | Free and deterministic                                                                   |
 | Demo             | Playwright test written in the build stage, recorded by the runner | A separate agent walkthrough was one of the pricier stages                               |
 | Break it         | A fixed checklist, each finding a failing test                     | The full version was the costliest stage per session; tests prove findings               |
