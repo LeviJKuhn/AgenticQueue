@@ -4,7 +4,7 @@ main_branch: master
 kind: web
 image:
 services: []
-setup: npm ci
+setup: npm ci --ignore-scripts
 build: npm run build
 test: npm test
 lint: npm run lint
