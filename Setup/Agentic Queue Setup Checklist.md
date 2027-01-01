@@ -69,17 +69,17 @@ Work from top to bottom: nothing depends on a later step.
 
 ## 5. Runner: picking work
 None of this starts a Claude session, so it costs nothing to test.
-- [ ] Scaffold the TypeScript project and its CI
-- [ ] Config settings for the vault folder and the state folder
-- [ ] Read notes, and write only runner-owned properties
-	- [ ] Skip a note that changed in the last 30 seconds, and re-read a note right before writing it
-	- [ ] Unit tests: human-owned properties and the note's text never change, and a note you just edited is skipped
-- [ ] Move items between folders to match `status`, creating `Completed/YYYY/MM` when needed
-- [ ] Write the picking function and its unit tests (a pure function)
-	- [ ] Priority order, inherited priority, then oldest first
-	- [ ] Waiting on dependencies, missing links and cycles
-	- [ ] `dropped` (dependents go to blocked, "dependency dropped") and `paused` (skipped)
-- [ ] Add a dry-run option that prints what would happen without changing anything, and try it on the real vault
+- [x] Scaffold the TypeScript project and its CI ✅ 2027-01-01
+- [x] Config settings for the vault folder and the state folder ✅ 2027-01-01
+- [x] Read notes, and write only runner-owned properties ✅ 2027-01-01
+	- [x] Skip a note that changed in the last 30 seconds, and re-read a note right before writing it ✅ 2027-01-01
+	- [x] Unit tests: human-owned properties and the note's text never change, and a note you just edited is skipped ✅ 2027-01-01
+- [x] Move items between folders to match `status`, creating `Completed/YYYY/MM` when needed ✅ 2027-01-01
+- [x] Write the picking function and its unit tests (a pure function) ✅ 2027-01-01
+	- [x] Priority order, inherited priority, then oldest first ✅ 2027-01-01
+	- [x] Waiting on dependencies, missing links and cycles ✅ 2027-01-01
+	- [x] `dropped` (dependents go to blocked, "dependency dropped") and `paused` (skipped) ✅ 2027-01-01
+- [x] Add a dry-run option that prints what would happen without changing anything, and try it on the real vault ✅ 2027-01-01
 
 ## 6. Runner: building an item
 - [ ] `queue gate`: runs the repo note's `setup`, `build`, `lint` and `test` commands on Windows and prints the counts
